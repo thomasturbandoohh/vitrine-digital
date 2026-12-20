@@ -24,6 +24,8 @@ export type DemoUser = {
 };
 
 type StoredUser = DemoUser & { passwordHash: string };
+
+// Profile updates may intentionally clear the locally stored avatar.
 type ProfileUpdate = Omit<
   Partial<Omit<DemoUser, "id" | "email" | "criadoEm" | "emailVerificado">>,
   "avatar"
