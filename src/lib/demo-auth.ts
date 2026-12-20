@@ -127,6 +127,17 @@ async function ensureDemoUsers(): Promise<StoredUser[]> {
 function saveUsers(users: StoredUser[]): void {
   writeJson(USERS_KEY, users);
 }
+
+function applyProfilePatch(user: StoredUser, patch: ProfileUpdate, complete = false): StoredUser {
+  const { avatar, ...fields } = patch;
+  const next: StoredUser = { ...user, ...fields };
+  if ("avatar" in patch) {
+    if (avatar === undefined) delete next.avatar;
+    else next.avatar = avatar;
+  }
+  if (complete) next.onboardingConcluido = true;
+  return next;
+}
 function currentUser(users: StoredUser[]): StoredUser | null {
   const session = readJson<{ userId: string } | null>(SESSION_KEY, null);
   return session ? (users.find((user) => user.id === session.userId) ?? null) : null;
@@ -279,7 +290,7 @@ export const demoAuth = {
     const current = currentUser(users);
     if (!current) throw new Error("A sessão terminou. Entre novamente.");
     const updated = users.map((user) =>
-      user.id === current.id ? { ...user, ...patch, id: user.id, email: user.email } : user,
+      user.id === current.id ? applyProfilePatch(user, patch) : user,
     );
     saveUsers(updated);
     const next = updated.find((user) => user.id === current.id);
@@ -293,9 +304,7 @@ export const demoAuth = {
     const current = currentUser(users);
     if (!current) throw new Error("A sessão terminou. Entre novamente.");
     const updated = users.map((user) =>
-      user.id === current.id
-        ? { ...user, ...patch, id: user.id, email: user.email, onboardingConcluido: true }
-        : user,
+      user.id === current.id ? applyProfilePatch(user, patch, true) : user,
     );
     saveUsers(updated);
     const next = updated.find((user) => user.id === current.id);
