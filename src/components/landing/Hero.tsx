@@ -1,4 +1,13 @@
-import { ArrowRight, Check, CheckCheck, Heart, Link2, Lock, MessageCircle, Send } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  CheckCheck,
+  Heart,
+  Link2,
+  Lock,
+  MessageCircle,
+  Send,
+} from "lucide-react";
 import { useState } from "react";
 import type { CSSProperties } from "react";
 
@@ -15,7 +24,11 @@ import { scrollToSection } from "./scroll";
 
 const store = stores[0];
 
-const highlights = ["Conversa direta com o comprador", "Link exclusivo da loja", "Sem checkout tradicional"];
+const highlights = [
+  "Conversa direta com o comprador",
+  "Link exclusivo da loja",
+  "Sem checkout tradicional",
+];
 
 function StoreMockup() {
   const { price } = useRegion();
@@ -76,7 +89,12 @@ function StoreMockup() {
         <div className="mt-5 grid grid-cols-3 gap-2.5 sm:gap-4">
           {store.products.map((product) => (
             <div key={product.id} className="min-w-0 text-left">
-              <ProductImage src={product.image} alt={product.name} eager className="rounded-xl sm:rounded-2xl" />
+              <ProductImage
+                src={product.image}
+                alt={product.name}
+                eager
+                className="rounded-xl sm:rounded-2xl"
+              />
               <p className="mt-2 truncate text-xs font-medium sm:text-sm">{product.name}</p>
               <p className="truncate text-xs text-muted-foreground">{price(product.price)}</p>
             </div>
@@ -120,7 +138,10 @@ function ChatPreviewCard({ className }: { className?: string }) {
           >
             {message.text}
             {message.from === "buyer" ? (
-              <CheckCheck className="-mb-0.5 ml-1.5 inline size-3.5 text-sage-light" aria-label="Lida" />
+              <CheckCheck
+                className="-mb-0.5 ml-1.5 inline size-3.5 text-sage-light"
+                aria-label="Lida"
+              />
             ) : null}
           </div>
         ))}
@@ -235,7 +256,8 @@ export function Hero() {
         </Reveal>
         <Reveal delay={80}>
           <h1 className="mx-auto mt-6 max-w-4xl text-[2.5rem] font-bold leading-[1.04] sm:text-6xl lg:text-[4.5rem]">
-            Crie a sua vitrine digital. <span className="text-sage">Conecte-se com novos clientes.</span>
+            Crie a sua vitrine digital.{" "}
+            <span className="text-sage">Conecte-se com novos clientes.</span>
           </h1>
         </Reveal>
         <Reveal delay={160}>

@@ -16,7 +16,11 @@ type Plan = {
   features: string[];
 };
 
-const planSlugs: Record<string, string> = { Essencial: "essencial", Profissional: "profissional", Business: "business" };
+const planSlugs: Record<string, string> = {
+  Essencial: "essencial",
+  Profissional: "profissional",
+  Business: "business",
+};
 
 const plans: Plan[] = [
   {
@@ -76,7 +80,11 @@ export function Pricing() {
 
         <div className="mt-12 grid items-stretch gap-5 lg:mt-16 lg:grid-cols-3">
           {plans.map((plan, index) => (
-            <Reveal key={plan.name} delay={index * 100} className={cn(plan.highlighted && "lg:-my-4")}>
+            <Reveal
+              key={plan.name}
+              delay={index * 100}
+              className={cn(plan.highlighted && "lg:-my-4")}
+            >
               <div
                 className={cn(
                   "flex h-full flex-col rounded-[1.75rem] border p-7 transition-shadow duration-300 sm:p-8",
@@ -140,7 +148,11 @@ export function Pricing() {
                   size="lg"
                   variant={plan.highlighted ? "inverse" : "outline"}
                   className="mt-8 w-full"
-                  onClick={() => window.location.assign(`/criar-conta?tipo=vendedor&plano=${planSlugs[plan.name] ?? "essencial"}`)}
+                  onClick={() =>
+                    window.location.assign(
+                      `/criar-conta?tipo=vendedor&plano=${planSlugs[plan.name] ?? "essencial"}`,
+                    )
+                  }
                 >
                   Quero o plano {plan.name}
                 </Button>

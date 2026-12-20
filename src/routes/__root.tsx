@@ -28,7 +28,9 @@ function NotFoundComponent() {
           A página que procura não existe ou foi movida.
         </p>
         <div className="mt-6">
-          <Button asChild size="lg"><Link to="/">Voltar ao início</Link></Button>
+          <Button asChild size="lg">
+            <Link to="/">Voltar ao início</Link>
+          </Button>
         </div>
       </div>
     </div>
@@ -83,7 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: PLATFORM_NAME },
       { name: "description", content: site.description },
-      
+
       { property: "og:title", content: PLATFORM_NAME },
       { property: "og:description", content: site.description },
       { property: "og:type", content: "website" },

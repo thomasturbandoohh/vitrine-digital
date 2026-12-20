@@ -13,7 +13,8 @@ export function DemoBadge({ compact = false }: { compact?: boolean }) {
           </span>
         </TooltipTrigger>
         <TooltipContent className="max-w-64 rounded-xl bg-foreground px-3 py-2 text-background">
-          Esta é uma versão de demonstração. Nenhum dado sai do seu dispositivo. Não utilize a sua senha real.
+          Esta é uma versão de demonstração. Nenhum dado sai do seu dispositivo. Não utilize a sua
+          senha real.
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

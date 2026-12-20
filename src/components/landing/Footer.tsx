@@ -92,7 +92,10 @@ function FinalCta() {
             </div>
           </div>
           <div className="absolute bottom-12 right-12 hidden w-40 xl:block">
-            <div className="float-slow glass rounded-3xl p-2" style={{ "--float-delay": "-4s" } as CSSProperties}>
+            <div
+              className="float-slow glass rounded-3xl p-2"
+              style={{ "--float-delay": "-4s" } as CSSProperties}
+            >
               <ProductImage src={right.image} alt="" className="rounded-2xl" />
             </div>
           </div>
@@ -101,10 +104,14 @@ function FinalCta() {
               O seu próximo passo no comércio digital começa aqui.
             </h2>
             <p className="mx-auto mt-5 max-w-xl text-base text-muted-foreground sm:text-lg">
-              Crie a sua vitrine, apresente os seus produtos e comece a conversar com novos clientes.
+              Crie a sua vitrine, apresente os seus produtos e comece a conversar com novos
+              clientes.
             </p>
             <div className="mx-auto mt-8 flex max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center">
-              <Button size="xl" onClick={() => window.location.assign("/criar-conta?tipo=vendedor")}>
+              <Button
+                size="xl"
+                onClick={() => window.location.assign("/criar-conta?tipo=vendedor")}
+              >
                 Criar minha vitrine
                 <ArrowRight />
               </Button>

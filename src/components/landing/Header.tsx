@@ -13,7 +13,14 @@ import {
 import { navLinks } from "@/config/site";
 import { useAuth } from "@/lib/auth-context";
 import type { DemoUser } from "@/lib/demo-auth";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { regions, useRegion } from "@/hooks/use-region";
 import { cn } from "@/lib/utils";
 
@@ -21,18 +28,31 @@ import { Logo } from "./Logo";
 import { SectionLink } from "./primitives";
 import { RegionSelect, useRegionChange } from "./RegionSelect";
 
-
 function userInitials(name: string) {
-  return name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "U";
+  return (
+    name
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join("")
+      .toUpperCase() || "U"
+  );
 }
 
 function AccountMenu({ user, onSignOut }: { user: DemoUser; onSignOut: () => void }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button type="button" className="flex h-10 items-center gap-2 rounded-full border border-border bg-card/80 p-1 pr-3 text-sm font-medium transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <button
+          type="button"
+          className="flex h-10 items-center gap-2 rounded-full border border-border bg-card/80 p-1 pr-3 text-sm font-medium transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
           <span className="flex size-8 items-center justify-center overflow-hidden rounded-full bg-sage-soft text-xs font-semibold text-sage-deep">
-            {user.avatar ? <img src={user.avatar} alt="" className="size-full object-cover" /> : userInitials(user.nome)}
+            {user.avatar ? (
+              <img src={user.avatar} alt="" className="size-full object-cover" />
+            ) : (
+              userInitials(user.nome)
+            )}
           </span>
           <span className="hidden max-w-24 truncate sm:inline">{user.nome.split(" ")[0]}</span>
         </button>
@@ -40,13 +60,22 @@ function AccountMenu({ user, onSignOut }: { user: DemoUser; onSignOut: () => voi
       <DropdownMenuContent align="end" className="w-52 rounded-2xl p-2">
         <DropdownMenuLabel className="px-2 py-2">
           <span className="block text-sm font-semibold">{user.nome}</span>
-          <span className="block truncate text-xs font-normal text-muted-foreground">{user.email}</span>
+          <span className="block truncate text-xs font-normal text-muted-foreground">
+            {user.email}
+          </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => window.location.assign("/conta")}>A minha conta</DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => window.location.assign("/conta/perfil")}>Perfil</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => window.location.assign("/conta")}>
+          A minha conta
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => window.location.assign("/conta/perfil")}>
+          Perfil
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={onSignOut} className="text-destructive"><LogOut className="size-4" />Terminar sessão</DropdownMenuItem>
+        <DropdownMenuItem onSelect={onSignOut} className="text-destructive">
+          <LogOut className="size-4" />
+          Terminar sessão
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -79,16 +108,23 @@ export function Header() {
   const { region } = useRegion();
   const changeRegion = useRegionChange();
   const { user, status, signOut } = useAuth();
-  const handleSignOut = async () => { await signOut(); toast("Sessão terminada."); window.location.assign("/"); };
+  const handleSignOut = async () => {
+    await signOut();
+    toast("Sessão terminada.");
+    window.location.assign("/");
+  };
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
       <div className="glass mx-auto flex h-14 max-w-[76rem] items-center gap-2 rounded-full pl-3 pr-2 sm:h-16 sm:pl-4 sm:pr-3">
-        <SectionLink to="inicio" className="min-w-0 rounded-full pr-2" >
+        <SectionLink to="inicio" className="min-w-0 rounded-full pr-2">
           <Logo />
         </SectionLink>
 
-        <nav aria-label="Navegação principal" className="mx-auto hidden items-center gap-0.5 xl:flex">
+        <nav
+          aria-label="Navegação principal"
+          className="mx-auto hidden items-center gap-0.5 xl:flex"
+        >
           {navLinks.map((link) => (
             <SectionLink
               key={link.id}
@@ -107,10 +143,17 @@ export function Header() {
             <AccountMenu user={user} onSignOut={() => void handleSignOut()} />
           ) : (
             <>
-              <Button variant="ghost" className="hidden lg:inline-flex" onClick={() => window.location.assign("/entrar")}>
+              <Button
+                variant="ghost"
+                className="hidden lg:inline-flex"
+                onClick={() => window.location.assign("/entrar")}
+              >
                 Entrar
               </Button>
-              <Button className="hidden sm:inline-flex" onClick={() => window.location.assign("/criar-conta?tipo=vendedor")}>
+              <Button
+                className="hidden sm:inline-flex"
+                onClick={() => window.location.assign("/criar-conta?tipo=vendedor")}
+              >
                 Criar minha vitrine
               </Button>
             </>
@@ -170,14 +213,44 @@ export function Header() {
               <div className="mt-auto flex flex-col gap-2 pt-8">
                 {status === "authenticated" && user ? (
                   <>
-                    <Button size="xl" onClick={() => { setMenuOpen(false); window.location.assign("/conta"); }}>A minha conta</Button>
-                    <Button size="xl" variant="outline" onClick={() => { setMenuOpen(false); window.location.assign("/conta/perfil"); }}>Perfil</Button>
-                    <Button size="xl" variant="ghost" onClick={() => void handleSignOut()}>Terminar sessão</Button>
+                    <Button
+                      size="xl"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        window.location.assign("/conta");
+                      }}
+                    >
+                      A minha conta
+                    </Button>
+                    <Button
+                      size="xl"
+                      variant="outline"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        window.location.assign("/conta/perfil");
+                      }}
+                    >
+                      Perfil
+                    </Button>
+                    <Button size="xl" variant="ghost" onClick={() => void handleSignOut()}>
+                      Terminar sessão
+                    </Button>
                   </>
                 ) : (
                   <>
-                    <Button size="xl" onClick={() => window.location.assign("/criar-conta?tipo=vendedor")}>Criar minha vitrine</Button>
-                    <Button size="xl" variant="outline" onClick={() => window.location.assign("/entrar")}>Entrar</Button>
+                    <Button
+                      size="xl"
+                      onClick={() => window.location.assign("/criar-conta?tipo=vendedor")}
+                    >
+                      Criar minha vitrine
+                    </Button>
+                    <Button
+                      size="xl"
+                      variant="outline"
+                      onClick={() => window.location.assign("/entrar")}
+                    >
+                      Entrar
+                    </Button>
                   </>
                 )}
               </div>
