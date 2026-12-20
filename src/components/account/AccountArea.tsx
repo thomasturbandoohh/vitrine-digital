@@ -538,8 +538,8 @@ function ProfilePage() {
           ? {
               negocio: {
                 nomeComercial: businessName.trim(),
-                categoria,
-                descricao,
+                categoria: category,
+                descricao: description,
                 slug,
                 telefone: phone,
               },

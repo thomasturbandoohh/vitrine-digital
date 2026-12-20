@@ -156,13 +156,13 @@ export function OnboardingPage() {
         regiao: region,
         nome: displayName.trim(),
         ...(avatar ? { avatar } : { avatar: undefined }),
-        interesses,
+        interesses: interests,
         ...(user.tipo === "vendedor"
           ? {
               negocio: {
                 nomeComercial: businessName.trim(),
-                categoria,
-                descricao,
+                categoria: category,
+                descricao: description,
                 slug,
                 telefone: phone,
               },

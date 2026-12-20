@@ -95,7 +95,7 @@ function PasswordField({
   label: string;
   value: string;
   onChange: (value: string) => void;
-  error?: string;
+  error?: string | undefined;
 }) {
   const [visible, setVisible] = useState(false);
   return (
@@ -180,7 +180,7 @@ function AccountVisual({
 }: {
   mode: AuthMode;
   accountType: AccountType;
-  storeName?: string;
+  storeName?: string | undefined;
 }) {
   const store = stores[0];
   const buyer = mode === "signup" && accountType === "comprador";
@@ -321,7 +321,7 @@ function AuthShell({
   mode: AuthMode;
   children: ReactNode;
   accountType?: AccountType;
-  storeName?: string;
+  storeName?: string | undefined;
 }) {
   return (
     <main className="min-h-screen bg-background p-3 sm:p-5">
@@ -591,7 +591,7 @@ function SignUpPage() {
       setGoogleOpen(false);
     }
   }
-  const shouldShow = (field: keyof RegisterValues) => isSubmitted || touchedFields[field];
+  const shouldShow = (field: keyof RegisterValues): boolean => isSubmitted || !!touchedFields[field];
   if (status === "loading")
     return (
       <AuthShell mode="signup" accountType={kind}>
