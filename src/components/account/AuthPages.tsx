@@ -591,7 +591,9 @@ function SignUpPage() {
       setGoogleOpen(false);
     }
   }
-  const shouldShow = (field: keyof RegisterValues): boolean => isSubmitted || !!touchedFields[field];
+  const shouldShow = (
+    field: keyof RegisterValues,
+  ): boolean => isSubmitted || !!touchedFields[field];
   if (status === "loading")
     return (
       <AuthShell mode="signup" accountType={kind}>

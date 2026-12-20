@@ -24,7 +24,10 @@ export type DemoUser = {
 };
 
 type StoredUser = DemoUser & { passwordHash: string };
-type ProfileUpdate = Omit<Partial<Omit<DemoUser, "id" | "email" | "criadoEm" | "emailVerificado">>, "avatar"> & {
+type ProfileUpdate = Omit<
+  Partial<Omit<DemoUser, "id" | "email" | "criadoEm" | "emailVerificado">>,
+  "avatar"
+> & {
   avatar?: string | undefined;
 };
 
