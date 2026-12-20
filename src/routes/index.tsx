@@ -1,23 +1,49 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+import { ChatSection } from "@/components/landing/ChatSection";
+import { Faq } from "@/components/landing/Faq";
+import { Features } from "@/components/landing/Features";
+import { Footer } from "@/components/landing/Footer";
+import { Header } from "@/components/landing/Header";
+import { Hero } from "@/components/landing/Hero";
+import { HowItWorks } from "@/components/landing/HowItWorks";
+import { Intro } from "@/components/landing/Intro";
+import { Pricing } from "@/components/landing/Pricing";
+import { Showcase } from "@/components/landing/Showcase";
+import { PLATFORM_NAME, site } from "@/config/site";
+
+const title = `${PLATFORM_NAME} · Crie a sua vitrine digital`;
+
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title },
+      { name: "description", content: site.description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: site.description },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: LandingPage,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+/** Fase 1: landing page pública. As próximas fases acrescentam novas rotas em src/routes. */
+function LandingPage() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-background">
+      <Header />
+      <main>
+        <Hero />
+        <Intro />
+        <HowItWorks />
+        <Features />
+        <ChatSection />
+        <Showcase />
+        <Pricing />
+        <Faq />
+      </main>
+      <Footer />
     </div>
   );
 }
