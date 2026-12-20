@@ -193,7 +193,7 @@ function AccountVisual({
       .join("")
       .toUpperCase() || "AM";
   return (
-    <aside className="relative hidden min-h-[calc(100vh-2rem)] flex-col justify-center overflow-hidden rounded-3xl bg-linear-to-br from-sand to-sage-soft p-8 lg:flex xl:p-12">
+    <aside className="account-auth-visual relative hidden min-h-[calc(100vh-2rem)] flex-col justify-center overflow-hidden rounded-3xl bg-linear-to-br from-sand to-sage-soft p-8 lg:flex xl:p-12">
       <div className="absolute -left-20 top-12 size-64 rounded-full bg-sage-light/30 blur-3xl" />
       <div className="absolute -bottom-20 right-0 size-80 rounded-full bg-card/70 blur-3xl" />
       <div className="relative mx-auto w-full max-w-xl">
@@ -324,9 +324,9 @@ function AuthShell({
   storeName?: string | undefined;
 }) {
   return (
-    <main className="min-h-screen bg-background p-3 sm:p-5">
-      <div className="mx-auto grid min-h-[calc(100vh-1.5rem)] max-w-[90rem] gap-3 lg:grid-cols-[minmax(400px,.85fr)_minmax(0,1.15fr)]">
-        <section className="flex min-w-0 flex-col px-2 py-3 sm:px-8 sm:py-6 xl:px-14">
+    <main className="account-auth-shell min-h-screen bg-background p-3 sm:p-5">
+      <div className="account-auth-layout mx-auto grid min-h-[calc(100vh-1.5rem)] max-w-[90rem] gap-3 lg:grid-cols-[minmax(400px,.85fr)_minmax(0,1.15fr)]">
+        <section className="account-auth-form flex min-w-0 flex-col px-2 py-3 sm:px-8 sm:py-6 xl:px-14">
           <div className="flex items-center justify-between gap-3">
             <a href="/" aria-label="Voltar ao início">
               <Logo />

@@ -303,3 +303,125 @@
     animation: none;
   }
 }
+
+
+/* Fase 2 — acabamento visual da experiência de conta. */
+.account-auth-shell {
+  background-image:
+    radial-gradient(ellipse at 12% 8%, color-mix(in oklab, var(--sage-soft) 62%, transparent), transparent 34rem),
+    radial-gradient(ellipse at 92% 92%, color-mix(in oklab, var(--sand) 72%, transparent), transparent 32rem);
+}
+.account-auth-layout {
+  align-items: stretch;
+}
+.account-auth-form {
+  position: relative;
+  z-index: 1;
+}
+.account-auth-form > div,
+.account-auth-form form {
+  animation: account-enter 560ms cubic-bezier(.2,.7,.2,1) both;
+}
+.account-auth-visual {
+  isolation: isolate;
+  box-shadow: var(--elev-soft);
+}
+.onboarding-shell {
+  background-image:
+    radial-gradient(ellipse at 50% 0%, color-mix(in oklab, var(--sage-soft) 72%, transparent), transparent 36rem);
+}
+.onboarding-shell > div > .rounded-3xl {
+  box-shadow: var(--elev-float);
+  animation: account-enter 520ms cubic-bezier(.2,.7,.2,1) both;
+}
+.account-area-shell {
+  background-image:
+    radial-gradient(ellipse at 50% -12rem, color-mix(in oklab, var(--sage-soft) 70%, transparent), transparent 42rem);
+}
+.account-content {
+  animation: account-enter 480ms cubic-bezier(.2,.7,.2,1) both;
+}
+.account-content > * {
+  min-width: 0;
+}
+.account-content section.rounded-3xl,
+.account-content section.rounded-2xl,
+.account-content .rounded-3xl.border,
+.account-content .rounded-2xl.border {
+  transition:
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    transform 220ms ease;
+}
+.account-content section.rounded-3xl:hover,
+.account-content section.rounded-2xl:hover,
+.account-content .rounded-3xl.border:hover,
+.account-content .rounded-2xl.border:hover {
+  border-color: color-mix(in oklab, var(--sage) 34%, var(--border));
+  box-shadow: var(--elev-soft);
+}
+.account-area-shell header .glass {
+  box-shadow: 0 10px 34px -22px oklch(0.2 0.01 60 / .32);
+}
+.account-area-shell nav a,
+.account-area-shell button,
+.account-auth-shell button,
+.onboarding-shell button {
+  -webkit-tap-highlight-color: transparent;
+}
+.account-area-shell nav a:focus-visible,
+.account-area-shell button:focus-visible,
+.account-auth-shell button:focus-visible,
+.onboarding-shell button:focus-visible {
+  outline: 2px solid var(--sage);
+  outline-offset: 3px;
+}
+.account-auth-shell input,
+.account-auth-shell textarea,
+.onboarding-shell input,
+.onboarding-shell textarea,
+.account-area-shell input,
+.account-area-shell textarea {
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+.account-auth-shell input:focus,
+.onboarding-shell input:focus,
+.account-area-shell input:focus,
+.account-area-shell textarea:focus {
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--sage) 14%, transparent);
+}
+@keyframes account-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@media (max-width: 639px) {
+  .account-content {
+    margin-top: 1.25rem;
+  }
+  .account-area-shell header .glass {
+    border-radius: 1.25rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .account-auth-form > div,
+  .account-auth-form form,
+  .onboarding-shell > div > .rounded-3xl,
+  .account-content {
+    animation: none;
+  }
+  .account-content section.rounded-3xl,
+  .account-content section.rounded-2xl,
+  .account-content .rounded-3xl.border,
+  .account-content .rounded-2xl.border {
+    transition: none;
+  }
+}

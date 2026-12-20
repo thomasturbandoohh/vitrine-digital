@@ -190,7 +190,7 @@ export function OnboardingPage() {
       current.includes(item) ? current.filter((v) => v !== item) : [...current, item],
     );
   return (
-    <main className="min-h-screen bg-background px-3 pb-28 pt-5 sm:px-6 sm:pb-10">
+    <main className="onboarding-shell min-h-screen bg-background px-3 pb-28 pt-5 sm:px-6 sm:pb-10">
       <div className="mx-auto max-w-2xl">
         <header className="flex items-center justify-between">
           <a href="/">

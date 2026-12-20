@@ -101,7 +101,7 @@ function AccountFrame({ children, active }: { children: ReactNode; active: AreaT
     window.location.assign("/");
   };
   return (
-    <div className="min-h-screen bg-background pb-24 sm:pb-10">
+    <div className="account-area-shell min-h-screen bg-background pb-24 sm:pb-10">
       <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4">
         <div className="glass mx-auto flex h-14 max-w-[76rem] items-center gap-3 rounded-full px-3 sm:h-16 sm:px-5">
           <a href="/">
@@ -120,6 +120,7 @@ function AccountFrame({ children, active }: { children: ReactNode; active: AreaT
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
+                <item.icon className="mr-2 inline size-4 align-[-2px]" />
                 {item.label}
               </a>
             ))}
@@ -173,7 +174,7 @@ function AccountFrame({ children, active }: { children: ReactNode; active: AreaT
           </div>
         </div>
       </header>
-      <main className="container-page mt-8 sm:mt-12">{children}</main>
+      <main className="account-content container-page mt-8 sm:mt-12">{children}</main>
       <nav
         aria-label="Navegação da conta"
         className="glass fixed inset-x-3 bottom-3 z-50 grid grid-cols-3 rounded-2xl p-2 shadow-float md:hidden"
