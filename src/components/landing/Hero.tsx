@@ -9,7 +9,6 @@ import { useRegion } from "@/hooks/use-region";
 import { useScrollProgress } from "@/hooks/use-scroll-progress";
 import { cn } from "@/lib/utils";
 
-import { comingSoon } from "./coming-soon";
 import { ProductImage, StoreAvatar } from "./primitives";
 import { Reveal } from "./Reveal";
 import { scrollToSection } from "./scroll";
@@ -247,7 +246,7 @@ export function Hero() {
         </Reveal>
         <Reveal delay={240}>
           <div className="mx-auto mt-8 flex max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center">
-            <Button size="xl" onClick={() => comingSoon("Criar minha vitrine")}>
+            <Button size="xl" onClick={() => window.location.assign("/criar-conta?tipo=vendedor")}>
               Criar minha vitrine
               <ArrowRight />
             </Button>

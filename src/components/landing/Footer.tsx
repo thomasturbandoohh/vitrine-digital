@@ -104,7 +104,7 @@ function FinalCta() {
               Crie a sua vitrine, apresente os seus produtos e comece a conversar com novos clientes.
             </p>
             <div className="mx-auto mt-8 flex max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center">
-              <Button size="xl" onClick={() => comingSoon("Criar minha vitrine")}>
+              <Button size="xl" onClick={() => window.location.assign("/criar-conta?tipo=vendedor")}>
                 Criar minha vitrine
                 <ArrowRight />
               </Button>

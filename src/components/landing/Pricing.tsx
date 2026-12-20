@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { useRegion } from "@/hooks/use-region";
 import { cn } from "@/lib/utils";
 
-import { comingSoon } from "./coming-soon";
 import { SectionHeading } from "./primitives";
 import { Reveal } from "./Reveal";
 
@@ -16,6 +15,8 @@ type Plan = {
   highlighted: boolean;
   features: string[];
 };
+
+const planSlugs: Record<string, string> = { Essencial: "essencial", Profissional: "profissional", Business: "business" };
 
 const plans: Plan[] = [
   {
@@ -139,7 +140,7 @@ export function Pricing() {
                   size="lg"
                   variant={plan.highlighted ? "inverse" : "outline"}
                   className="mt-8 w-full"
-                  onClick={() => comingSoon(`Plano ${plan.name}`)}
+                  onClick={() => window.location.assign(`/criar-conta?tipo=vendedor&plano=${planSlugs[plan.name] ?? "essencial"}`)}
                 >
                   Quero o plano {plan.name}
                 </Button>
