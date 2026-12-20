@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - fase-2-contas-demo
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read
