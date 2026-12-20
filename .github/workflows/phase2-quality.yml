@@ -1,0 +1,55 @@
+name: Phase 2 quality checks
+
+on:
+  push:
+    branches:
+      - fase-2-contas-demo
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint Phase 2 files
+        run: |
+          bunx eslint \
+            src/components/account/AccountArea.tsx \
+            src/components/account/AuthPages.tsx \
+            src/components/account/DemoBadge.tsx \
+            src/components/account/OnboardingPage.tsx \
+            src/components/landing/Footer.tsx \
+            src/components/landing/Header.tsx \
+            src/components/landing/Hero.tsx \
+            src/components/landing/Pricing.tsx \
+            src/lib/auth-context.tsx \
+            src/lib/demo-auth.ts \
+            src/routeTree.gen.ts \
+            src/routes/__root.tsx \
+            src/routes/conta/definicoes.tsx \
+            src/routes/conta/index.tsx \
+            src/routes/conta/perfil.tsx \
+            src/routes/criar-conta.tsx \
+            src/routes/entrar.tsx \
+            src/routes/onboarding.tsx \
+            src/routes/recuperar-senha.tsx \
+            src/routes/verificar-email.tsx
+
+      - name: Type check
+        run: bunx tsc --noEmit
+
+      - name: Build production bundle
+        run: bun run build
