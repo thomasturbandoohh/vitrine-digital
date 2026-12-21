@@ -26,6 +26,7 @@ import { useAuth } from "@/lib/auth-context";
 import type { DemoStorefront, StoreAccent, StoreSectionId } from "@/lib/demo-store";
 import { PLATFORM_NAME } from "@/config/site";
 import { demoProducts, type DemoProduct } from "@/lib/demo-products";
+import { demoCatalog } from "@/lib/demo-catalog";
 
 const accents: Record<StoreAccent, string> = {
   salvia: "oklch(0.53 0.045 146)",
@@ -132,11 +133,24 @@ function StoreProducts({
   const [category, setCategory] = useState("");
   useEffect(() => {
     let active = true;
-    void demoProducts.listPublicProducts(store.id).then((items) => {
-      if (active) setDynamicProducts(items);
-    }).catch(() => {
-      if (active) setDynamicProducts([]);
-    });
+    void (async () => {
+      try {
+        let items = await demoProducts.listPublicProducts(store.id);
+        if (!items.length && store.id.startsWith("extra-")) {
+          const sample = (await demoCatalog.listStores()).find((item) => item.slug === store.slug);
+          items = (sample?.products || []).map((product, index) => ({
+            id: product.id, storeId: store.id, nome: product.name, descricao: product.description,
+            imagens: product.images, preco: product.price, ...(product.oldPrice ? { precoAntigo: product.oldPrice } : {}),
+            moeda: product.currency, categoriaLoja: product.category, variantes: product.variants,
+            stock: product.stock, destaque: index === 0, estado: "publicado" as const, ordem: index,
+            criadoEm: product.createdAt, atualizadoEm: product.createdAt,
+          }));
+        }
+        if (active) setDynamicProducts(items);
+      } catch {
+        if (active) setDynamicProducts([]);
+      }
+    })();
     return () => { active = false; };
   }, [store.id]);
   if (dynamicProducts.length || store.id === "store-demo-seller") {
