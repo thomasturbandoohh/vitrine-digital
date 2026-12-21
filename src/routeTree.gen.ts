@@ -18,6 +18,9 @@ import { Route as ContaDefinicoesRouteImport } from './routes/conta/definicoes'
 import { Route as PainelRouteImport } from './routes/painel'
 import { Route as PainelVitrineRouteImport } from './routes/painel.vitrine'
 import { Route as PainelProdutosRouteImport } from './routes/painel.produtos'
+import { Route as PainelProdutosNovoRouteImport } from './routes/painel.produtos.novo'
+import { Route as PainelProdutosIdRouteImport } from './routes/painel.produtos.$id'
+import { Route as PainelProdutosCategoriasRouteImport } from './routes/painel.produtos.categorias'
 import { Route as PainelConversasRouteImport } from './routes/painel.conversas'
 import { Route as PainelEstatisticasRouteImport } from './routes/painel.estatisticas'
 import { Route as PainelDivulgacaoRouteImport } from './routes/painel.divulgacao'
@@ -35,6 +38,9 @@ const ContaDefinicoesRoute = ContaDefinicoesRouteImport.update({ id: '/conta/def
 const PainelRoute = PainelRouteImport.update({ id: '/painel', path: '/painel', getParentRoute: () => rootRouteImport } as any)
 const PainelVitrineRoute = PainelVitrineRouteImport.update({ id: '/painel/vitrine', path: '/painel/vitrine', getParentRoute: () => rootRouteImport } as any)
 const PainelProdutosRoute = PainelProdutosRouteImport.update({ id: '/painel/produtos', path: '/painel/produtos', getParentRoute: () => rootRouteImport } as any)
+const PainelProdutosNovoRoute = PainelProdutosNovoRouteImport.update({ id: '/painel/produtos/novo', path: '/painel/produtos/novo', getParentRoute: () => rootRouteImport } as any)
+const PainelProdutosIdRoute = PainelProdutosIdRouteImport.update({ id: '/painel/produtos/$id', path: '/painel/produtos/$id', getParentRoute: () => rootRouteImport } as any)
+const PainelProdutosCategoriasRoute = PainelProdutosCategoriasRouteImport.update({ id: '/painel/produtos/categorias', path: '/painel/produtos/categorias', getParentRoute: () => rootRouteImport } as any)
 const PainelConversasRoute = PainelConversasRouteImport.update({ id: '/painel/conversas', path: '/painel/conversas', getParentRoute: () => rootRouteImport } as any)
 const PainelEstatisticasRoute = PainelEstatisticasRouteImport.update({ id: '/painel/estatisticas', path: '/painel/estatisticas', getParentRoute: () => rootRouteImport } as any)
 const PainelDivulgacaoRoute = PainelDivulgacaoRouteImport.update({ id: '/painel/divulgacao', path: '/painel/divulgacao', getParentRoute: () => rootRouteImport } as any)
@@ -53,6 +59,9 @@ export interface FileRoutesByFullPath {
   '/painel': typeof PainelRoute
   '/painel/vitrine': typeof PainelVitrineRoute
   '/painel/produtos': typeof PainelProdutosRoute
+  '/painel/produtos/novo': typeof PainelProdutosNovoRoute
+  '/painel/produtos/$id': typeof PainelProdutosIdRoute
+  '/painel/produtos/categorias': typeof PainelProdutosCategoriasRoute
   '/painel/conversas': typeof PainelConversasRoute
   '/painel/estatisticas': typeof PainelEstatisticasRoute
   '/painel/divulgacao': typeof PainelDivulgacaoRoute
@@ -73,6 +82,9 @@ export interface FileRoutesById {
   '/painel': typeof PainelRoute
   '/painel/vitrine': typeof PainelVitrineRoute
   '/painel/produtos': typeof PainelProdutosRoute
+  '/painel/produtos/novo': typeof PainelProdutosNovoRoute
+  '/painel/produtos/$id': typeof PainelProdutosIdRoute
+  '/painel/produtos/categorias': typeof PainelProdutosCategoriasRoute
   '/painel/conversas': typeof PainelConversasRoute
   '/painel/estatisticas': typeof PainelEstatisticasRoute
   '/painel/divulgacao': typeof PainelDivulgacaoRoute
@@ -80,10 +92,10 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/entrar' | '/criar-conta' | '/verificar-email' | '/recuperar-senha' | '/onboarding' | '/conta/' | '/conta/perfil' | '/conta/definicoes' | '/painel' | '/painel/vitrine' | '/painel/produtos' | '/painel/conversas' | '/painel/estatisticas' | '/painel/divulgacao' | '/loja/$slug'
+  fullPaths: '/' | '/entrar' | '/criar-conta' | '/verificar-email' | '/recuperar-senha' | '/onboarding' | '/conta/' | '/conta/perfil' | '/conta/definicoes' | '/painel' | '/painel/vitrine' | '/painel/produtos' | '/painel/produtos/novo' | '/painel/produtos/$id' | '/painel/produtos/categorias' | '/painel/conversas' | '/painel/estatisticas' | '/painel/divulgacao' | '/loja/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/entrar' | '/criar-conta' | '/verificar-email' | '/recuperar-senha' | '/onboarding' | '/conta/' | '/conta/perfil' | '/conta/definicoes' | '/painel' | '/painel/vitrine' | '/painel/produtos' | '/painel/conversas' | '/painel/estatisticas' | '/painel/divulgacao' | '/loja/$slug'
-  id: '__root__' | '/' | '/entrar' | '/criar-conta' | '/verificar-email' | '/recuperar-senha' | '/onboarding' | '/conta/' | '/conta/perfil' | '/conta/definicoes' | '/painel' | '/painel/vitrine' | '/painel/produtos' | '/painel/conversas' | '/painel/estatisticas' | '/painel/divulgacao' | '/loja/$slug'
+  to: '/' | '/entrar' | '/criar-conta' | '/verificar-email' | '/recuperar-senha' | '/onboarding' | '/conta/' | '/conta/perfil' | '/conta/definicoes' | '/painel' | '/painel/vitrine' | '/painel/produtos' | '/painel/produtos/novo' | '/painel/produtos/$id' | '/painel/produtos/categorias' | '/painel/conversas' | '/painel/estatisticas' | '/painel/divulgacao' | '/loja/$slug'
+  id: '__root__' | '/' | '/entrar' | '/criar-conta' | '/verificar-email' | '/recuperar-senha' | '/onboarding' | '/conta/' | '/conta/perfil' | '/conta/definicoes' | '/painel' | '/painel/vitrine' | '/painel/produtos' | '/painel/produtos/novo' | '/painel/produtos/$id' | '/painel/produtos/categorias' | '/painel/conversas' | '/painel/estatisticas' | '/painel/divulgacao' | '/loja/$slug'
   fileRoutesById: FileRoutesById
 }
 declare module '@tanstack/react-router' {
@@ -100,6 +112,9 @@ declare module '@tanstack/react-router' {
     '/painel': { id: '/painel'; path: '/painel'; fullPath: '/painel'; preLoaderRoute: typeof PainelRouteImport; parentRoute: typeof rootRouteImport }
     '/painel/vitrine': { id: '/painel/vitrine'; path: '/painel/vitrine'; fullPath: '/painel/vitrine'; preLoaderRoute: typeof PainelVitrineRouteImport; parentRoute: typeof rootRouteImport }
     '/painel/produtos': { id: '/painel/produtos'; path: '/painel/produtos'; fullPath: '/painel/produtos'; preLoaderRoute: typeof PainelProdutosRouteImport; parentRoute: typeof rootRouteImport }
+    '/painel/produtos/novo': { id: '/painel/produtos/novo'; path: '/painel/produtos/novo'; fullPath: '/painel/produtos/novo'; preLoaderRoute: typeof PainelProdutosNovoRouteImport; parentRoute: typeof rootRouteImport }
+    '/painel/produtos/$id': { id: '/painel/produtos/$id'; path: '/painel/produtos/$id'; fullPath: '/painel/produtos/$id'; preLoaderRoute: typeof PainelProdutosIdRouteImport; parentRoute: typeof rootRouteImport }
+    '/painel/produtos/categorias': { id: '/painel/produtos/categorias'; path: '/painel/produtos/categorias'; fullPath: '/painel/produtos/categorias'; preLoaderRoute: typeof PainelProdutosCategoriasRouteImport; parentRoute: typeof rootRouteImport }
     '/painel/conversas': { id: '/painel/conversas'; path: '/painel/conversas'; fullPath: '/painel/conversas'; preLoaderRoute: typeof PainelConversasRouteImport; parentRoute: typeof rootRouteImport }
     '/painel/estatisticas': { id: '/painel/estatisticas'; path: '/painel/estatisticas'; fullPath: '/painel/estatisticas'; preLoaderRoute: typeof PainelEstatisticasRouteImport; parentRoute: typeof rootRouteImport }
     '/painel/divulgacao': { id: '/painel/divulgacao'; path: '/painel/divulgacao'; fullPath: '/painel/divulgacao'; preLoaderRoute: typeof PainelDivulgacaoRouteImport; parentRoute: typeof rootRouteImport }
@@ -119,6 +134,9 @@ const rootRouteChildren = {
   PainelRoute,
   PainelVitrineRoute,
   PainelProdutosRoute,
+  PainelProdutosNovoRoute,
+  PainelProdutosIdRoute,
+  PainelProdutosCategoriasRoute,
   PainelConversasRoute,
   PainelEstatisticasRoute,
   PainelDivulgacaoRoute,

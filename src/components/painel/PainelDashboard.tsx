@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 import {
   ArrowUpRight,
@@ -22,17 +22,18 @@ import { Reveal } from "@/components/landing/Reveal";
 import { site } from "@/config/site";
 import { useMyStore } from "@/hooks/use-my-store";
 import { PainelLayout } from "@/components/painel/PainelLayout";
+import { demoProducts } from "@/lib/demo-products";
 
-function Metric({ icon: Icon, title }: { icon: typeof Eye; title: string }) {
+function Metric({ icon: Icon, title, value, description }: { icon: typeof Eye; title: string; value?: string; description?: string }) {
   return (
     <div className="rounded-2xl border border-border bg-card p-5">
       <span className="flex size-10 items-center justify-center rounded-xl bg-sage-soft text-sage-deep">
         <Icon className="size-5" />
       </span>
-      <p className="mt-4 font-display text-2xl font-semibold">—</p>
+      <p className="mt-4 font-display text-2xl font-semibold">{value ?? "—"}</p>
       <p className="mt-1 text-sm font-semibold">{title}</p>
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-        Disponível nas próximas fases
+        {description ?? "Disponível nas próximas fases"}
       </p>
     </div>
   );
@@ -42,6 +43,8 @@ export function PainelDashboard() {
   const { snapshot, loading, error } = useMyStore();
   const { user } = useAuth();
   const [copied, setCopied] = useState(false);
+  const [publishedProducts, setPublishedProducts] = useState(0);
+  useEffect(() => { void demoProducts.listMyProducts().then((products) => setPublishedProducts(products.filter((product) => product.estado === "publicado").length)).catch(() => setPublishedProducts(0)); }, []);
   const store = snapshot?.draft;
   const items = store
     ? [
@@ -76,6 +79,12 @@ export function PainelDashboard() {
           done: Boolean(snapshot?.published),
           tab: "publicacao",
           icon: Store,
+        },
+        {
+          label: "Primeiro produto publicado",
+          done: publishedProducts > 0,
+          tab: "produtos",
+          icon: Package,
         },
       ]
     : [];
@@ -288,7 +297,7 @@ export function PainelDashboard() {
               <Metric icon={MessageCircle} title="Conversas" />
             </Reveal>
             <Reveal delay={200}>
-              <Metric icon={Package} title="Produtos" />
+              <Metric icon={Package} title="Produtos publicados" value={String(publishedProducts)} description="Produtos visíveis na sua vitrine" />
             </Reveal>
           </div>
 
@@ -302,12 +311,6 @@ export function PainelDashboard() {
               </div>
               <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 {[
-                  {
-                    icon: Package,
-                    title: "Produtos",
-                    phase: "Fase 4",
-                    desc: "Apresente os seus artigos.",
-                  },
                   {
                     icon: Store,
                     title: "Explorar e favoritos",
