@@ -66,7 +66,7 @@ function sampleCatalog(): CatalogStore[] {
 function fromSeller(store: DemoStorefront, products: DemoProduct[], country: string): CatalogStore {
   return {id:store.id,slug:store.slug,name:store.nomeComercial,category:store.categoria,city:store.informacoes.cidade,
     country,description:store.descricaoCurta,cover:store.capa || products[0]?.imagens[0] || "",payments:store.informacoes.pagamentosAceites,todayHours:(()=>{const keys=["domingo","segunda","terca","quarta","quinta","sexta","sabado"];const today=store.informacoes.horario[keys[new Date().getDay()] as keyof typeof store.informacoes.horario];return today?.aberto?today.abertura+" — "+today.fecho:"Fechado hoje"})(),
-    logo:store.logo,initials:store.nomeComercial.slice(0,2).toUpperCase(),tone:"bg-sage-soft text-sage-deep",
+    ...(store.logo?{logo:store.logo}:{}),initials:store.nomeComercial.slice(0,2).toUpperCase(),tone:"bg-sage-soft text-sage-deep",
     deliveries:store.informacoes.entregas.map(d=>d==="entrega-local"?"Entrega local":d==="levantamento"?"Levantamento":"Envio nacional"),isOpen:(()=>{const keys=["domingo","segunda","terca","quarta","quinta","sexta","sabado"];const today=store.informacoes.horario[keys[new Date().getDay()] as keyof typeof store.informacoes.horario];const now=new Date().toTimeString().slice(0,5);return Boolean(today?.aberto&&now>=today.abertura&&now<=today.fecho)})(),
     createdAt:store.publicadaEm || store.atualizadaEm,
     products:products.map(p=>({id:p.id,storeId:store.id,storeSlug:store.slug,storeName:store.nomeComercial,name:p.nome,
