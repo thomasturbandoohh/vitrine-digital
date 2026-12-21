@@ -48,6 +48,7 @@ import { regions, useRegion } from "@/hooks/use-region";
 import type { RegionCode } from "@/hooks/use-region";
 import { useAuth } from "@/lib/auth-context";
 import { demoAuth } from "@/lib/demo-auth";
+import { demoStore } from "@/lib/demo-store";
 import type { DemoUser } from "@/lib/demo-auth";
 import { cn } from "@/lib/utils";
 
@@ -79,8 +80,9 @@ function AccountFrame({ children, active }: { children: ReactNode; active: AreaT
     if (user) {
       setRegion(user.regiao);
       if (!user.onboardingConcluido) window.location.replace("/onboarding");
+      else if (user.tipo === "vendedor" && active === "home") window.location.replace("/painel");
     }
-  }, [status, user, setRegion]);
+  }, [status, user, setRegion, active]);
   if (status === "loading" || !user)
     return (
       <main className="min-h-screen bg-background p-6">
@@ -320,15 +322,8 @@ function SellerHome({ user }: { user: DemoUser }) {
                 </Button>
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
-                <Button
-                  variant="outline"
-                  onClick={() =>
-                    toast("Personalizar vitrine", {
-                      description: "Disponível nas próximas fases · Fase 3.",
-                    })
-                  }
-                >
-                  Personalizar vitrine <span className="text-xs text-sage-deep">Fase 3</span>
+                <Button variant="outline" onClick={() => window.location.assign("/painel/vitrine")}>
+                  Personalizar vitrine
                 </Button>
                 <Button
                   variant="outline"
@@ -531,7 +526,7 @@ function ProfilePage() {
     if (!user) return;
     setSaving(true);
     try {
-      await updateProfile({
+      const updatedUser = await updateProfile({
         nome: name.trim(),
         avatar: avatar || undefined,
         ...(user.tipo === "vendedor"
@@ -546,6 +541,7 @@ function ProfilePage() {
             }
           : {}),
       });
+      await demoStore.syncProfile(updatedUser);
       toast("Perfil atualizado");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao guardar o perfil.");
