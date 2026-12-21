@@ -75,8 +75,18 @@ function fromSeller(store: DemoStorefront, products: DemoProduct[], country: str
       discount:Boolean(p.precoAntigo && p.precoAntigo>p.preco),createdAt:p.criadoEm,
       deliveries:store.informacoes.entregas.map(d=>d==="entrega-local"?"Entrega local":d==="levantamento"?"Levantamento":"Envio nacional"),source:"seller"})),source:"seller"};
 }
-export type CatalogFilters = { category?:string; country?:string; city?:string; delivery?:string; openNow?:boolean;
-  minPrice?:number; maxPrice?:number; discount?:boolean; inStock?:boolean; sort?:string | undefined; category?:string | undefined; country?:string | undefined; city?:string | undefined; delivery?:string | undefined; openNow?:boolean | undefined; minPrice?:number | undefined; maxPrice?:number | undefined; discount?:boolean | undefined; inStock?:boolean | undefined };
+export type CatalogFilters = {
+  category?: string | undefined;
+  country?: string | undefined;
+  city?: string | undefined;
+  delivery?: string | undefined;
+  openNow?: boolean | undefined;
+  minPrice?: number | undefined;
+  maxPrice?: number | undefined;
+  discount?: boolean | undefined;
+  inStock?: boolean | undefined;
+  sort?: string | undefined;
+};
 async function allStores(): Promise<CatalogStore[]> {
   const list = [...sampleCatalog(), ...extra];
   if (typeof window === "undefined") return list;
