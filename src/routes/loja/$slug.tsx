@@ -5,6 +5,7 @@ import { StorefrontPage } from "@/components/storefront/StorefrontPage";
 import { useAuth } from "@/lib/auth-context";
 import { demoStore, type DemoStorefront } from "@/lib/demo-store";
 import { PLATFORM_NAME } from "@/config/site";
+import { demoCatalog } from "@/lib/demo-catalog";
 
 export const Route = createFileRoute("/loja/$slug")({
   head: ({ params }) => ({ meta: [{ title: params.slug + " · " + PLATFORM_NAME }] }),
@@ -48,7 +49,22 @@ function PublicStoreRoute() {
             // Continua para a pesquisa da versão pública.
           }
         }
-        const published = await demoStore.getPublicStore(slug);
+        let published = await demoStore.getPublicStore(slug);
+        if (!published) {
+          const sample = (await demoCatalog.listStores()).find((item) => item.slug === slug);
+          if (sample) {
+            const day = { aberto: true, abertura: "09:00", fecho: "18:00" };
+            published = {
+              id: sample.id, ownerId: "", slug: sample.slug, nomeComercial: sample.name,
+              categoria: sample.category, descricaoCurta: sample.description, sobre: sample.description,
+              logo: sample.logo, capa: sample.cover, capaPosicao: 50,
+              aparencia: { corDestaque: "salvia", estiloCapa: "larga", layoutProdutos: "grelha", fundo: "off-white", cantos: "suaves" },
+              informacoes: { cidade: sample.city, horario: { segunda: day, terca: day, quarta: day, quinta: day, sexta: day, sabado: day, domingo: { aberto: false, abertura: "09:00", fecho: "13:00" } }, entregas: ["entrega-local", "levantamento", "envio-nacional"], pagamentosAceites: [], redes: {} },
+              seccoes: [{ id: "destaques", visivel: true }, { id: "produtos", visivel: true }, { id: "sobre", visivel: true }, { id: "horario", visivel: true }, { id: "contactos", visivel: true }],
+              estado: "publicada", publicadaEm: sample.createdAt, atualizadaEm: sample.createdAt,
+            };
+          }
+        }
         if (active) {
           setStore(published);
           setIsOwner(false);
