@@ -73,7 +73,7 @@ function fromSeller(store: DemoStorefront, products: DemoProduct[], country: str
       description:p.descricao,image:p.imagens[0] || "",images:p.imagens,price:p.preco,oldPrice:p.precoAntigo,
       currency:p.moeda,category:p.categoriaLoja || store.categoria,stock:p.stock,variants:p.variantes,
       discount:Boolean(p.precoAntigo && p.precoAntigo>p.preco),createdAt:p.criadoEm,
-      deliveries:store.informacoes.entregas,source:"seller"})),source:"seller"};
+      deliveries:store.informacoes.entregas.map(d=>d==="entrega-local"?"Entrega local":d==="levantamento"?"Levantamento":"Envio nacional"),source:"seller"})),source:"seller"};
 }
 export type CatalogFilters = { category?:string; country?:string; city?:string; delivery?:string; openNow?:boolean;
   minPrice?:number; maxPrice?:number; discount?:boolean; inStock?:boolean; sort?:string };
