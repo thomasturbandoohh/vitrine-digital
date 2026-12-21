@@ -5,8 +5,13 @@ import {
   ArrowUp,
   Check,
   ExternalLink,
+  GripVertical,
   ImagePlus,
   Laptop,
+  Sparkles,
+  Package,
+  Clock3,
+  Share2,
   Link2,
   Monitor,
   Smartphone,
@@ -87,12 +92,12 @@ const sectionNames: Record<StoreSectionId, string> = {
   horario: "Horário e localização",
   contactos: "Contactos e redes",
 };
-const sectionIcons: Record<StoreSectionId, string> = {
-  destaques: "✦",
-  produtos: "▦",
-  sobre: "◉",
-  horario: "◷",
-  contactos: "↗",
+const sectionIcons: Record<StoreSectionId, typeof Store> = {
+  destaques: Sparkles,
+  produtos: Package,
+  sobre: Store,
+  horario: Clock3,
+  contactos: Share2,
 };
 
 function SectionTitle({
@@ -181,11 +186,13 @@ function ImageDropzone({
   value,
   kind,
   onChange,
+  onProcessingChange,
 }: {
   title: string;
   value: string | undefined;
   kind: "logo" | "cover";
   onChange: (value?: string) => void;
+  onProcessingChange?: (processing: boolean) => void;
 }) {
   const [processing, setProcessing] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -193,6 +200,7 @@ function ImageDropzone({
   const process = async (file?: File) => {
     if (!file) return;
     setProcessing(true);
+    onProcessingChange?.(true);
     try {
       const image = await resizeImage(file, kind);
       onChange(image);
@@ -201,6 +209,7 @@ function ImageDropzone({
       toast.error(error instanceof Error ? error.message : "Não foi possível carregar a imagem.");
     } finally {
       setProcessing(false);
+      onProcessingChange?.(false);
       if (inputRef.current) inputRef.current.value = "";
     }
   };
@@ -280,6 +289,17 @@ function ImageDropzone({
     </div>
   );
 }
+function isValidSocialInput(value: string): boolean {
+  const input = value.trim();
+  if (!input) return true;
+  if (/^@[a-z0-9._]{2,}$/i.test(input)) return true;
+  try {
+    const url = new URL(/^https?:\/\//i.test(input) ? input : "https://" + input);
+    return Boolean(url.hostname.includes("."));
+  } catch {
+    return false;
+  }
+}
 function normalizedSlug(value: string): string {
   return value
     .normalize("NFD")
@@ -317,11 +337,23 @@ export function StoreEditor() {
   const [saveStatus, setSaveStatus] = useState<"saved" | "saving" | "error">("saved");
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [processingImage, setProcessingImage] = useState(false);
+  const [publishMissing, setPublishMissing] = useState<string[]>([]);
   const [slugStatus, setSlugStatus] = useState<
     "idle" | "checking" | "available" | "used" | "invalid"
   >("idle");
   const [slugSuggestions, setSlugSuggestions] = useState<string[]>([]);
   const revision = useRef(0);
+
+  useEffect(() => {
+    if (!processingImage) return;
+    const warnBeforeLeaving = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warnBeforeLeaving);
+    return () => window.removeEventListener("beforeunload", warnBeforeLeaving);
+  }, [processingImage]);
 
   useEffect(() => {
     if (loadedDraft && !draft) setDraft(loadedDraft);
@@ -347,6 +379,7 @@ export function StoreEditor() {
         : current,
     );
     setDirty(true);
+    setPublishMissing([]);
   };
 
   useEffect(() => {
@@ -406,10 +439,12 @@ export function StoreEditor() {
       !draft.descricaoCurta.trim() ? "descrição curta" : "",
     ].filter(Boolean);
     if (missing.length) {
+      setPublishMissing(missing);
       setActiveTab("identidade");
       toast.error("Complete antes de publicar: " + missing.join(", ") + ".");
       return;
     }
+    setPublishMissing([]);
     setBusy(true);
     try {
       await demoStore.saveDraft(draft);
@@ -562,6 +597,24 @@ export function StoreEditor() {
               </button>
             ))}
           </div>
+
+          {publishMissing.length > 0 && (
+            <div role="alert" className="mb-5 rounded-2xl border border-sand-deep bg-sand/60 p-4">
+              <p className="text-sm font-semibold">Antes de publicar, complete estes campos:</p>
+              <ul className="mt-2 space-y-1">
+                {publishMissing.map((field) => (
+                  <li key={field} className="text-sm text-muted-foreground">• {field}</li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                onClick={() => setActiveTab("identidade")}
+                className="mt-3 text-xs font-semibold text-sage-deep underline underline-offset-4"
+              >
+                Editar identidade da vitrine
+              </button>
+            </div>
+          )}
 
           {activeTab === "identidade" && (
             <div className="swap-in space-y-6">
@@ -975,6 +1028,11 @@ export function StoreEditor() {
                     onChange={(event) =>
                       update({ informacoes: { redes: { instagram: event.target.value } } })
                     }
+                    onBlur={(event) => {
+                      if (!isValidSocialInput(event.target.value)) {
+                        toast.error("Introduza um endereço ou @utilizador válido para Instagram.");
+                      }
+                    }}
                     placeholder="@utilizador ou URL"
                   />
                 </Field>
@@ -984,6 +1042,11 @@ export function StoreEditor() {
                     onChange={(event) =>
                       update({ informacoes: { redes: { facebook: event.target.value } } })
                     }
+                    onBlur={(event) => {
+                      if (!isValidSocialInput(event.target.value)) {
+                        toast.error("Introduza um endereço ou @utilizador válido para Facebook.");
+                      }
+                    }}
                     placeholder="https://facebook.com/..."
                   />
                 </Field>
@@ -993,6 +1056,11 @@ export function StoreEditor() {
                     onChange={(event) =>
                       update({ informacoes: { redes: { tiktok: event.target.value } } })
                     }
+                    onBlur={(event) => {
+                      if (!isValidSocialInput(event.target.value)) {
+                        toast.error("Introduza um endereço ou @utilizador válido para TikTok.");
+                      }
+                    }}
                     placeholder="@utilizador ou URL"
                   />
                 </Field>
@@ -1002,6 +1070,11 @@ export function StoreEditor() {
                     onChange={(event) =>
                       update({ informacoes: { redes: { site: event.target.value } } })
                     }
+                    onBlur={(event) => {
+                      if (!isValidSocialInput(event.target.value)) {
+                        toast.error("Introduza um endereço ou @utilizador válido para Site.");
+                      }
+                    }}
                     placeholder="https://..."
                   />
                 </Field>
@@ -1017,21 +1090,21 @@ export function StoreEditor() {
                 description="Escolha o que aparece e ajuste a ordem pela qual os compradores encontram cada informação."
               />
               <div className="space-y-2">
-                {draft.seccoes.map((section, index) => (
-                  <div
-                    key={section.id}
-                    className="flex items-center gap-2 rounded-2xl border border-border bg-card p-3"
-                  >
-                    <span
-                      className="flex size-8 items-center justify-center rounded-lg bg-secondary text-sm"
-                      aria-hidden="true"
+                {draft.seccoes.map((section, index) => {
+                  const SectionIcon = sectionIcons[section.id];
+                  return (
+                    <div
+                      key={section.id}
+                      className="flex items-center gap-2 rounded-2xl border border-border bg-card p-3"
                     >
-                      {sectionIcons[section.id]}
-                    </span>
-                    <span className="min-w-0 flex-1 text-sm font-medium">
-                      {sectionNames[section.id]}
-                    </span>
-                    <div className="flex gap-1">
+                      <GripVertical className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                      <span className="flex size-8 items-center justify-center rounded-lg bg-secondary">
+                        <SectionIcon className="size-4" aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 flex-1 text-sm font-medium">
+                        {sectionNames[section.id]}
+                      </span>
+                      <div className="flex gap-1">
                       <Button
                         type="button"
                         size="icon-sm"
@@ -1072,8 +1145,9 @@ export function StoreEditor() {
                       }
                       aria-label={"Mostrar " + sectionNames[section.id]}
                     />
-                  </div>
-                ))}
+                    </div>
+                  );
+                })}
               </div>
               <Field
                 label="Mensagem de boas-vindas"
