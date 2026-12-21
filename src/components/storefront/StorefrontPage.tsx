@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import {
-  ArrowLeft, ArrowUpRight, Facebook, Globe, Heart, Instagram, MapPin, MessageCircle,
-  Music2, Share2, Store, Clock3, Truck, CalendarDays,
+  ArrowUpRight, Facebook, Globe, Heart, Instagram, MapPin, MessageCircle,
+  Music2, Share2, Store, Clock3, Truck,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -169,7 +169,7 @@ export function StorefrontPage({
               {store.capa ? (
                 <img src={store.capa} alt={"Capa da loja " + store.nomeComercial} className="size-full object-cover" style={{ objectPosition: "center " + store.capaPosicao + "%" }} />
               ) : (
-                <div className="size-full" style={{ backgroundColor: accent + "22" }} />
+                <div className="size-full" style={{ backgroundColor: "color-mix(in oklch, " + accent + " 8%, transparent)" }} />
               )}
             </div>
           ) : (
