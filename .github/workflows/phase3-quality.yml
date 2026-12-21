@@ -9,7 +9,7 @@ on:
       - main
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   quality:
@@ -23,6 +23,32 @@ jobs:
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
+
+      - name: Format Phase 3 files
+        run: |
+          bunx prettier --write \
+            src/lib/demo-store.ts \
+            src/hooks/use-my-store.ts \
+            src/components/painel/PainelLayout.tsx \
+            src/components/painel/PainelDashboard.tsx \
+            src/components/painel/StoreEditor.tsx \
+            src/components/painel/ComingSoonScreen.tsx \
+            src/components/storefront/StorefrontPage.tsx \
+            src/routes/painel.tsx \
+            src/routes/painel.vitrine.tsx \
+            src/routes/painel.produtos.tsx \
+            src/routes/painel.conversas.tsx \
+            src/routes/painel.estatisticas.tsx \
+            src/routes/painel.divulgacao.tsx \
+            'src/routes/loja/$slug.tsx' \
+            src/routeTree.gen.ts \
+            src/components/account/AccountArea.tsx \
+            src/components/landing/Showcase.tsx
+
+      - name: Commit formatting changes
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "style: format Fase 3 implementation"
 
       - name: Lint Phase 3 files
         run: |
