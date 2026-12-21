@@ -7,7 +7,6 @@ import { stores } from "@/data/catalog";
 import { useRegion } from "@/hooks/use-region";
 import { cn } from "@/lib/utils";
 
-import { comingSoon } from "./coming-soon";
 import { ProductImage, SectionHeading, StoreAvatar } from "./primitives";
 import { Reveal } from "./Reveal";
 import { scrollToSection } from "./scroll";
@@ -137,7 +136,7 @@ export function Showcase() {
                     <MessageCircle />
                     Conversar
                   </Button>
-                  <Button onClick={() => comingSoon(`Visitar a vitrine ${store.name}`)}>
+                  <Button onClick={() => window.location.assign("/loja/" + store.slug)}>
                     Visitar
                     <ArrowUpRight />
                   </Button>
