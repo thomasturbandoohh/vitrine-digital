@@ -487,7 +487,9 @@ export function StorefrontPage({
             >
               Explorar vitrines
             </a>
-            <div className="ml-auto flex items-center gap-2">\n              <CommandSearch />\n              <FavoriteButton id={store.id} type="store" />
+            <div className="ml-auto flex items-center gap-2">
+              <CommandSearch />
+              <FavoriteButton id={store.id} type="store" />
               {user ? (
                 <a
                   href={user.tipo === "vendedor" ? "/painel" : "/conta"}
