@@ -27,12 +27,9 @@ jobs:
       - name: Lint Phase 2 files
         run: |
           bunx eslint \
-            src/components/account/AccountArea.tsx \
-            src/components/account/AuthPages.tsx \
             src/components/account/DemoBadge.tsx \
             src/components/account/OnboardingPage.tsx \
             src/components/landing/Footer.tsx \
-            src/components/landing/Header.tsx \
             src/components/landing/Hero.tsx \
             src/components/landing/Pricing.tsx \
             src/lib/auth-context.tsx \

@@ -390,7 +390,7 @@ function SignInPage() {
   const [remember, setRemember] = useState(true);
   useEffect(() => {
     if (status === "authenticated" && user)
-      window.location.replace(user.onboardingConcluido ? "/conta" : "/onboarding");
+      window.location.replace(localStorage.getItem("demo:favorites:pending") ? "/conta/favoritos" : user.onboardingConcluido ? "/conta" : "/onboarding");
   }, [status, user]);
   async function enter(account: string, passwordOverride?: string, googleMode = false) {
     setBusy(true);
@@ -400,7 +400,7 @@ function SignInPage() {
         ? await signInWithGoogleDemo(account)
         : await signIn(account, passwordOverride ?? password);
       toast(googleMode ? "Sessão de demonstração iniciada." : "Sessão iniciada.");
-      window.location.assign(current.onboardingConcluido ? "/conta" : "/onboarding");
+      window.location.assign(localStorage.getItem("demo:favorites:pending") ? "/conta/favoritos" : current.onboardingConcluido ? "/conta" : "/onboarding");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Não foi possível entrar.");
     } finally {
@@ -791,6 +791,7 @@ function SignUpPage() {
 }
 
 function VerifyPage() {
+  const { refreshSession } = useAuth();
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -814,10 +815,11 @@ function VerifyPage() {
     setError("");
     try {
       await demoAuth.verifyCode(email, code);
+      await refreshSession();
       setVerified(true);
       window.setTimeout(() => {
         toast("E-mail confirmado.");
-        window.location.assign("/onboarding");
+        window.location.assign(localStorage.getItem("demo:favorites:pending") ? "/conta/favoritos" : "/onboarding");
       }, 800);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Código inválido.");

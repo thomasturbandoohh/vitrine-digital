@@ -18,12 +18,15 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/landing/Logo";
 import { ProductImage, StoreAvatar } from "@/components/landing/primitives";
+import { CommandSearch } from "@/components/explorar/CommandSearch";
+import { FavoriteButton } from "@/components/explorar/FavoriteButton";
 import { stores } from "@/data/catalog";
 import { useRegion } from "@/hooks/use-region";
 import { useAuth } from "@/lib/auth-context";
 import type { DemoStorefront, StoreAccent, StoreSectionId } from "@/lib/demo-store";
 import { PLATFORM_NAME } from "@/config/site";
 import { demoProducts, type DemoProduct } from "@/lib/demo-products";
+import { demoCatalog } from "@/lib/demo-catalog";
 
 const accents: Record<StoreAccent, string> = {
   salvia: "oklch(0.53 0.045 146)",
@@ -130,13 +133,26 @@ function StoreProducts({
   const [category, setCategory] = useState("");
   useEffect(() => {
     let active = true;
-    void demoProducts.listPublicProducts(store.id).then((items) => {
-      if (active) setDynamicProducts(items);
-    }).catch(() => {
-      if (active) setDynamicProducts([]);
-    });
+    void (async () => {
+      try {
+        let items = await demoProducts.listPublicProducts(store.id);
+        if (!items.length && store.id.startsWith("extra-")) {
+          const sample = (await demoCatalog.listStores()).find((item) => item.slug === store.slug);
+          items = (sample?.products || []).map((product, index) => ({
+            id: product.id, storeId: store.id, nome: product.name, descricao: product.description,
+            imagens: product.images, preco: product.price, ...(product.oldPrice ? { precoAntigo: product.oldPrice } : {}),
+            moeda: product.currency, categoriaLoja: product.category, variantes: product.variants.map((variant) => ({ nome: variant.name, valores: variant.values })),
+            stock: product.stock, destaque: index === 0, estado: "publicado" as const, ordem: index,
+            criadoEm: product.createdAt, atualizadoEm: product.createdAt,
+          }));
+        }
+        if (active) setDynamicProducts(items);
+      } catch {
+        if (active) setDynamicProducts([]);
+      }
+    })();
     return () => { active = false; };
-  }, [store.id]);
+  }, [store.id, store.slug]);
   if (dynamicProducts.length || store.id === "store-demo-seller") {
     const categories = [...new Set(dynamicProducts.map((item) => item.categoriaLoja).filter(Boolean) as string[])];
     const filtered = dynamicProducts.filter((item) => (!featured || item.destaque) && (!category || item.categoriaLoja === category));
@@ -151,7 +167,7 @@ function StoreProducts({
         {filtered.length ? (
           <div className={"grid gap-3 " + (store.aparencia.layoutProdutos === "lista" ? "grid-cols-1" : store.aparencia.layoutProdutos === "grelha-grande" ? "grid-cols-2" : "grid-cols-2 md:grid-cols-3")}>
             {filtered.map((product) => (
-              <button key={product.id} type="button" onClick={() => toast("Página de produto", { description: "A página detalhada do produto chega na Fase 5." })} className={"group min-w-0 overflow-hidden border border-border bg-card text-left transition-all hover:-translate-y-0.5 hover:shadow-soft " + (store.aparencia.cantos === "suaves" ? "rounded-2xl" : "rounded-lg")}>
+              <button key={product.id} type="button" onClick={() => window.location.assign("/loja/" + store.slug + "/p/" + product.id)} className={"group min-w-0 overflow-hidden border border-border bg-card text-left transition-all hover:-translate-y-0.5 hover:shadow-soft " + (store.aparencia.cantos === "suaves" ? "rounded-2xl" : "rounded-lg")}>
                 <div className="relative aspect-[4/5] overflow-hidden bg-secondary">
                   <img src={product.imagens[0]} alt={product.nome} className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
                   {product.estado === "publicado" && product.stock !== "ilimitado" && product.stock <= 0 && <span className="absolute left-2 top-2 rounded-full bg-card px-2.5 py-1 text-[10px] font-semibold">Esgotado</span>}
@@ -184,7 +200,7 @@ function StoreProducts({
   return (
     <div className={"grid gap-3 " + (store.aparencia.layoutProdutos === "lista" ? "grid-cols-1" : store.aparencia.layoutProdutos === "grelha-grande" ? "grid-cols-2" : "grid-cols-2 md:grid-cols-3")}>
       {visibleProducts.map((product) => (
-        <button key={product.id} type="button" onClick={() => toast("Página de produto", {description:"A página detalhada do produto chega na Fase 5."})} className={"group min-w-0 overflow-hidden border border-border bg-card text-left transition-all hover:-translate-y-0.5 hover:shadow-soft " + (store.aparencia.cantos === "suaves" ? "rounded-2xl" : "rounded-lg")}>
+        <button key={product.id} type="button" onClick={() => window.location.assign("/loja/" + store.slug + "/p/sample-" + product.id)} className={"group min-w-0 overflow-hidden border border-border bg-card text-left transition-all hover:-translate-y-0.5 hover:shadow-soft " + (store.aparencia.cantos === "suaves" ? "rounded-2xl" : "rounded-lg")}>
           <ProductImage src={product.image} alt={product.name} className="aspect-[4/5]" />
           <span className="block p-3"><span className="block truncate text-sm font-semibold">{product.name}</span><span className="mt-1 block text-sm text-muted-foreground">{price(product.price)}</span></span>
         </button>
@@ -466,12 +482,14 @@ export function StorefrontPage({
               <Logo />
             </a>
             <a
-              href="/#vitrines"
+              href="/explorar"
               className="hidden text-sm text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
             >
               Explorar vitrines
             </a>
-            <div className="ml-auto">
+            <div className="ml-auto flex items-center gap-2">
+              <CommandSearch />
+              <FavoriteButton id={store.id} type="store" />
               {user ? (
                 <a
                   href={user.tipo === "vendedor" ? "/painel" : "/conta"}

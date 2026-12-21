@@ -464,7 +464,7 @@ function EmptyCard({
         className="mt-4"
         variant="outline"
         size="sm"
-        onClick={() => toast(title, { description: "Disponível nas próximas fases." })}
+        onClick={() => title === "Favoritos" ? window.location.assign("/conta/favoritos") : toast(title, { description: "Disponível nas próximas fases." })}
       >
         Explorar
       </Button>
