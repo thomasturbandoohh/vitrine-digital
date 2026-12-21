@@ -6,10 +6,8 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/landing/Reveal";
-import { ProductImage } from "@/components/landing/primitives";
 import { site } from "@/config/site";
 import { useMyStore } from "@/hooks/use-my-store";
-import { demoStore } from "@/lib/demo-store";
 import { PainelLayout } from "@/components/painel/PainelLayout";
 
 function Metric({ icon: Icon, title }: { icon: typeof Eye; title: string }) {
