@@ -5,7 +5,7 @@ import { demoProducts, type DemoProduct } from "@/lib/demo-products";
 export type CatalogStore = {
   id: string; slug: string; name: string; category: string; city: string; country: string;
   description: string; cover: string; logo?: string; initials: string; tone: string;
-  deliveries: string[]; isOpen: boolean; createdAt: string; products: CatalogProduct[];
+  deliveries: string[]; payments?: string[]; todayHours?: string; isOpen: boolean; createdAt: string; products: CatalogProduct[];
   source: "sample" | "seller";
 };
 export type CatalogProduct = {
@@ -52,7 +52,7 @@ function sampleCatalog(): CatalogStore[] {
     id:"store-sample-"+store.id,slug:store.slug,name:store.name,category:store.category,city:store.location,
     country:["Angola","Portugal","Brasil","Angola","Portugal","Brasil"][sampleStores.indexOf(store)]!,
     description:store.description,cover:store.cover,initials:store.initials,tone:store.tone,
-    deliveries:["Entrega local","Levantamento","Envio nacional"],isOpen:true,
+    deliveries:["Entrega local","Levantamento","Envio nacional"],payments:["Consultar com a loja"],todayHours:"Horário de demonstração",isOpen:true,
     createdAt:new Date(Date.now()-sampleStores.indexOf(store)*86400000).toISOString(),
     products:store.products.map((p:Product):CatalogProduct=>({id:"sample-"+p.id,storeId:store.id,storeSlug:store.slug,
       storeName:store.name,name:p.name,description:store.description,image:p.image,images:[p.image],price:p.price,
@@ -65,7 +65,7 @@ function sampleCatalog(): CatalogStore[] {
 }
 function fromSeller(store: DemoStorefront, products: DemoProduct[], country: string): CatalogStore {
   return {id:store.id,slug:store.slug,name:store.nomeComercial,category:store.categoria,city:store.informacoes.cidade,
-    country,description:store.descricaoCurta,cover:store.capa || products[0]?.imagens[0] || "",
+    country,description:store.descricaoCurta,cover:store.capa || products[0]?.imagens[0] || "",payments:store.informacoes.pagamentosAceites,todayHours:(()=>{const keys=["domingo","segunda","terca","quarta","quinta","sexta","sabado"];const today=store.informacoes.horario[keys[new Date().getDay()] as keyof typeof store.informacoes.horario];return today?.aberto?today.abertura+" — "+today.fecho:"Fechado hoje"})(),
     logo:store.logo,initials:store.nomeComercial.slice(0,2).toUpperCase(),tone:"bg-sage-soft text-sage-deep",
     deliveries:store.informacoes.entregas.map(d=>d==="entrega-local"?"Entrega local":d==="levantamento"?"Levantamento":"Envio nacional"),isOpen:(()=>{const keys=["domingo","segunda","terca","quarta","quinta","sexta","sabado"];const today=store.informacoes.horario[keys[new Date().getDay()] as keyof typeof store.informacoes.horario];const now=new Date().toTimeString().slice(0,5);return Boolean(today?.aberto&&now>=today.abertura&&now<=today.fecho)})(),
     createdAt:store.publicadaEm || store.atualizadaEm,
