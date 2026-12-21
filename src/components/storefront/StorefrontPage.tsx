@@ -152,7 +152,7 @@ function StoreProducts({
       }
     })();
     return () => { active = false; };
-  }, [store.id]);
+  }, [store.id, store.slug]);
   if (dynamicProducts.length || store.id === "store-demo-seller") {
     const categories = [...new Set(dynamicProducts.map((item) => item.categoriaLoja).filter(Boolean) as string[])];
     const filtered = dynamicProducts.filter((item) => (!featured || item.destaque) && (!category || item.categoriaLoja === category));
