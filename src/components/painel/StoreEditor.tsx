@@ -183,7 +183,7 @@ function ImageDropzone({
   onChange,
 }: {
   title: string;
-  value?: string;
+  value: string | undefined;
   kind: "logo" | "cover";
   onChange: (value?: string) => void;
 }) {
