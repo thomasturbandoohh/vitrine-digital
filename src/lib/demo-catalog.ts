@@ -78,11 +78,30 @@ function fromSeller(store: DemoStorefront, products: DemoProduct[], country: str
 export type CatalogFilters = { category?:string; country?:string; city?:string; delivery?:string; openNow?:boolean;
   minPrice?:number; maxPrice?:number; discount?:boolean; inStock?:boolean; sort?:string };
 async function allStores(): Promise<CatalogStore[]> {
-  const list=[...sampleCatalog(),...extra];
-  if(typeof window==="undefined") return list;
-  const snapshots: {draft:DemoStorefront;published:DemoStorefront|null}[]=[];
-  try { for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key?.startsWith("demo:store:")){const raw=localStorage.getItem(key);if(raw){const parsed=JSON.parse(raw);if(parsed?.published?.estado==="publicada")snapshots.push(parsed);}}}} catch {}
-  for(const snapshot of snapshots){const products=await demoProducts.listPublicProducts(snapshot.published!.id).catch(()=>[]);list.push(fromSeller(snapshot.published!,products));}
+  const list = [...sampleCatalog(), ...extra];
+  if (typeof window === "undefined") return list;
+  const snapshots: { draft: DemoStorefront; published: DemoStorefront | null }[] = [];
+  let users: { id: string; regiao: string }[] = [];
+  try {
+    users = JSON.parse(localStorage.getItem("demo:users") || "[]");
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key?.startsWith("demo:store:")) {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.published?.estado === "publicada") snapshots.push(parsed);
+        }
+      }
+    }
+  } catch {}
+  for (const snapshot of snapshots) {
+    const published = snapshot.published!;
+    const products = await demoProducts.listPublicProducts(published.id).catch(() => []);
+    const region = users.find((user) => user.id === published.ownerId)?.regiao;
+    const country = region === "PT" ? "Portugal" : region === "BR" ? "Brasil" : "Angola";
+    list.push(fromSeller(published, products, country));
+  }
   return list;
 }
 export const demoCatalog = {
