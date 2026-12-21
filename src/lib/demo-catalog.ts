@@ -23,7 +23,7 @@ const extraStores = [
   ["Pétala Botânica","Beleza","Porto","Portugal","Cuidados simples inspirados na natureza."],
   ["Oficina do Lar","Casa e decoração","Curitiba","Brasil","Objectos funcionais para espaços acolhedores."],
   ["Órbita Digital","Tecnologia","Benguela","Angola","Acessórios úteis para o quotidiano."],
-  ["Fio de Sol","Acessórios","Maputo","Moçambique","Peças e detalhes feitos em pequenas séries."],
+  ["Fio de Sol","Acessórios","Namibe","Angola","Peças e detalhes feitos em pequenas séries."],
   ["Verde Vivo","Beleza","Rio de Janeiro","Brasil","Rotinas de cuidado e bem-estar."],
   ["Mesa da Vila","Alimentação","Coimbra","Portugal","Produtos de despensa e sabores regionais."],
   ["Traço Urbano","Moda","São Paulo","Brasil","Roupa casual para todos os dias."],
@@ -63,11 +63,11 @@ function sampleCatalog(): CatalogStore[] {
     source:"sample",
   }));
 }
-function fromSeller(store: DemoStorefront, products: DemoProduct[]): CatalogStore {
+function fromSeller(store: DemoStorefront, products: DemoProduct[], country: string): CatalogStore {
   return {id:store.id,slug:store.slug,name:store.nomeComercial,category:store.categoria,city:store.informacoes.cidade,
-    country:store.informacoes.cidade,description:store.descricaoCurta,cover:store.capa || products[0]?.imagens[0] || "",
+    country,description:store.descricaoCurta,cover:store.capa || products[0]?.imagens[0] || "",
     logo:store.logo,initials:store.nomeComercial.slice(0,2).toUpperCase(),tone:"bg-sage-soft text-sage-deep",
-    deliveries:store.informacoes.entregas,isOpen:Object.values(store.informacoes.horario).some(d=>d.aberto),
+    deliveries:store.informacoes.entregas.map(d=>d==="entrega-local"?"Entrega local":d==="levantamento"?"Levantamento":"Envio nacional"),isOpen:(()=>{const keys=["domingo","segunda","terca","quarta","quinta","sexta","sabado"];const today=store.informacoes.horario[keys[new Date().getDay()] as keyof typeof store.informacoes.horario];const now=new Date().toTimeString().slice(0,5);return Boolean(today?.aberto&&now>=today.abertura&&now<=today.fecho)})(),
     createdAt:store.publicadaEm || store.atualizadaEm,
     products:products.map(p=>({id:p.id,storeId:store.id,storeSlug:store.slug,storeName:store.nomeComercial,name:p.nome,
       description:p.descricao,image:p.imagens[0] || "",images:p.imagens,price:p.preco,oldPrice:p.precoAntigo,
