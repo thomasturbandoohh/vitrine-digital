@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   BarChart3, Bell, ChevronRight, ExternalLink, LayoutDashboard, LogOut, Megaphone,
-  Menu, MessageCircle, Package, Settings, Store, User, X,
+  Menu, MessageCircle, Package, Settings, Store, User,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import {
   Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger,
 } from "@/components/ui/sheet";
 import { useAuth } from "@/lib/auth-context";
+import { useMyStore } from "@/hooks/use-my-store";
 import { site } from "@/config/site";
 import { cn } from "@/lib/utils";
 
@@ -55,6 +56,7 @@ function navLink(item: (typeof navItems)[number], active: boolean, compact = fal
 
 export function PainelLayout({ currentPage, children }: { currentPage: PanelPage; children: React.ReactNode }) {
   const { user, status, signOut } = useAuth();
+  const { snapshot: storeSnapshot } = useMyStore();
   const [moreOpen, setMoreOpen] = useState(false);
   const slug = user?.negocio?.slug || "atelier-mwana";
 
@@ -105,8 +107,9 @@ export function PainelLayout({ currentPage, children }: { currentPage: PanelPage
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold">{user.negocio?.nomeComercial || "A minha loja"}</span>
-            <span className={cn("mt-1 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold", "bg-sand text-foreground")}>
-              <span className="size-1.5 rounded-full bg-sand-deep" /> Rascunho / demo
+            <span className={cn("mt-1 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold", storeSnapshot?.published ? "bg-sage-soft text-sage-deep" : "bg-sand text-foreground")}>
+              <span className={cn("size-1.5 rounded-full", storeSnapshot?.published ? "bg-sage" : "bg-sand-deep")} />
+              {storeSnapshot?.published ? "Publicada" : "Rascunho"}
             </span>
           </span>
         </div>
