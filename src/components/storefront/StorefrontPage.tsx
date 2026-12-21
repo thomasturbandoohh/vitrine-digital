@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import type { ReactNode } from "react";
 import {
   ArrowUpRight, Facebook, Globe, Heart, Instagram, MapPin, MessageCircle,
-  Music2, Share2, Store, Clock3, Truck, Eye,
+  Music2, Share2, Store, Clock3, Truck,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
