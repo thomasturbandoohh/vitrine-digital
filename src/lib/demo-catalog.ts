@@ -32,7 +32,7 @@ const extraStores = [
 ] as const;
 const extra = extraStores.map((row, index): CatalogStore => {
   const slug = row[0].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-  const currency = row[3] === "Angola" || row[3] === "Moçambique" ? "AOA" : row[3] === "Brasil" ? "BRL" : "EUR";
+  const currency = row[3] === "Angola" ? "AOA" : row[3] === "Brasil" ? "BRL" : "EUR";
   const products = Array.from({length: 6 + (index % 3)}, (_, i): CatalogProduct => {
     const image = pictures[(index * 3 + i) % pictures.length]!;
     const price = 8 + ((index * 17 + i * 11) % 125);
@@ -70,13 +70,13 @@ function fromSeller(store: DemoStorefront, products: DemoProduct[], country: str
     deliveries:store.informacoes.entregas.map(d=>d==="entrega-local"?"Entrega local":d==="levantamento"?"Levantamento":"Envio nacional"),isOpen:(()=>{const keys=["domingo","segunda","terca","quarta","quinta","sexta","sabado"];const today=store.informacoes.horario[keys[new Date().getDay()] as keyof typeof store.informacoes.horario];const now=new Date().toTimeString().slice(0,5);return Boolean(today?.aberto&&now>=today.abertura&&now<=today.fecho)})(),
     createdAt:store.publicadaEm || store.atualizadaEm,
     products:products.map(p=>({id:p.id,storeId:store.id,storeSlug:store.slug,storeName:store.nomeComercial,name:p.nome,
-      description:p.descricao,image:p.imagens[0] || "",images:p.imagens,price:p.preco,oldPrice:p.precoAntigo,
+      description:p.descricao,image:p.imagens[0] || "",images:p.imagens,price:p.preco,...(p.precoAntigo!==undefined?{oldPrice:p.precoAntigo}:{}),
       currency:p.moeda,category:p.categoriaLoja || store.categoria,stock:p.stock,variants:p.variantes,
       discount:Boolean(p.precoAntigo && p.precoAntigo>p.preco),createdAt:p.criadoEm,
       deliveries:store.informacoes.entregas.map(d=>d==="entrega-local"?"Entrega local":d==="levantamento"?"Levantamento":"Envio nacional"),source:"seller"})),source:"seller"};
 }
 export type CatalogFilters = { category?:string; country?:string; city?:string; delivery?:string; openNow?:boolean;
-  minPrice?:number; maxPrice?:number; discount?:boolean; inStock?:boolean; sort?:string };
+  minPrice?:number; maxPrice?:number; discount?:boolean; inStock?:boolean; sort?:string | undefined; category?:string | undefined; country?:string | undefined; city?:string | undefined; delivery?:string | undefined; openNow?:boolean | undefined; minPrice?:number | undefined; maxPrice?:number | undefined; discount?:boolean | undefined; inStock?:boolean | undefined };
 async function allStores(): Promise<CatalogStore[]> {
   const list = [...sampleCatalog(), ...extra];
   if (typeof window === "undefined") return list;
@@ -94,7 +94,7 @@ async function allStores(): Promise<CatalogStore[]> {
         }
       }
     }
-  } catch {}
+  } catch { /* Ignore unavailable or invalid browser storage. */ }
   for (const snapshot of snapshots) {
     const published = snapshot.published!;
     const products = await demoProducts.listPublicProducts(published.id).catch(() => []);
