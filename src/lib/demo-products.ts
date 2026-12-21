@@ -134,15 +134,10 @@ export const demoProducts = {
     write(CATEGORY_PREFIX + user.id, clean);
   },
   async listPublicProducts(storeId: string): Promise<DemoProduct[]> {
-    await wait(); const local = safeStorage();
-    if (!local) return [];
-    for (let index = 0; index < local.length; index += 1) {
-      const key = local.key(index);
-      if (!key?.startsWith(PREFIX)) continue;
-      const products = read<DemoProduct[]>(key, []);
-      const match = products.filter((p) => p.storeId === storeId && p.estado === "publicado");
-      if (match.length) return match.sort((a,b) => a.ordem-b.ordem);
-    }
+    await wait();
+    const ownerId = storeId.startsWith("store-") ? storeId.slice("store-".length) : "";
+    const saved = ownerId ? read<DemoProduct[] | null>(PREFIX + ownerId, null) : null;
+    if (saved) return saved.filter((p) => p.estado === "publicado").sort((a,b) => a.ordem-b.ordem);
     if (storeId === "store-demo-seller") return seedProducts(storeId, "AO");
     return [];
   },
