@@ -1,8 +1,6 @@
-import { MapPin, Store } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import type { CatalogStore,CatalogProduct } from "@/lib/demo-catalog";
 import { FavoriteButton } from "./FavoriteButton";
-import { Button } from "@/components/ui/button";
 function money(price:number,currency:string){return new Intl.NumberFormat("pt-PT",{style:"currency",currency}).format(price)}
 export function StoreResultCard({store}:{store:CatalogStore}){
  return <article className="group overflow-hidden rounded-3xl border border-border bg-card transition-all hover:-translate-y-0.5 hover:shadow-soft">
