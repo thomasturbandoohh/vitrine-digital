@@ -24,13 +24,13 @@ jobs:
           bunx prettier --write \
             src/lib/demo-catalog.ts src/lib/demo-favorites.ts \
             src/components/explorar/*.tsx \
-            src/routes/explorar.index.tsx src/routes/explorar.\$categoria.tsx \
-            src/routes/loja.\$slug.p.\$produtoId.tsx src/routes/conta.favoritos.tsx \
+            src/routes/explorar.index.tsx 'src/routes/explorar.$categoria.tsx' \
+            'src/routes/loja.$slug.p.$produtoId.tsx' src/routes/conta.favoritos.tsx \
+            'src/routes/loja/$slug.tsx' src/routeTree.gen.ts \
             src/components/landing/Header.tsx src/components/landing/Showcase.tsx \
-            src/components/storefront/StorefrontPage.tsx src/components/account/AccountArea.tsx src/components/account/AuthPages.tsx 'src/routes/loja/$slug.tsx' src/components/account/AuthPages.tsx \
-            src/routes/loja/\$slug.tsx src/routeTree.gen.ts
+            src/components/storefront/StorefrontPage.tsx src/components/account/AccountArea.tsx src/components/account/AuthPages.tsx
       - name: Lint
-        run: bunx eslint src/lib/demo-catalog.ts src/lib/demo-favorites.ts src/components/explorar src/routes/explorar.index.tsx 'src/routes/explorar.$categoria.tsx' 'src/routes/loja.$slug.p.$produtoId.tsx' src/routes/conta.favoritos.tsx src/components/landing/Header.tsx src/components/landing/Showcase.tsx src/components/storefront/StorefrontPage.tsx src/components/account/AccountArea.tsx
+        run: bunx eslint src/lib/demo-catalog.ts src/lib/demo-favorites.ts src/components/explorar src/routes/explorar.index.tsx 'src/routes/explorar.$categoria.tsx' 'src/routes/loja.$slug.p.$produtoId.tsx' src/routes/conta.favoritos.tsx 'src/routes/loja/$slug.tsx' src/components/landing/Header.tsx src/components/landing/Showcase.tsx src/components/storefront/StorefrontPage.tsx src/components/account/AccountArea.tsx src/components/account/AuthPages.tsx
       - name: Type check
         run: bunx tsc --noEmit
       - name: Production build
