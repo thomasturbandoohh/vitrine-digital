@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { demoProducts, type DemoProduct, type ProductStatus } from "@/lib/demo-products";
 import { demoAuth } from "@/lib/demo-auth";
+import { PainelLayout } from "@/components/painel/PainelLayout";
 
 type Mode = "list" | "form" | "categories";
 const statusLabel: Record<ProductStatus, string> = { publicado: "Publicado", rascunho: "Rascunho", arquivado: "Arquivado" };
@@ -20,7 +21,7 @@ async function compressImage(file: File): Promise<string> {
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height); bitmap.close();
   return canvas.toDataURL("image/jpeg", 0.8);
 }
-export function ProductManager({ mode = "list", productId }: { mode?: Mode; productId?: string }) {
+function ProductManagerContent({ mode = "list", productId }: { mode?: Mode; productId?: string }) {
   const [items, setItems] = useState<DemoProduct[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
@@ -114,4 +115,8 @@ export function ProductManager({ mode = "list", productId }: { mode?: Mode; prod
     {loading?<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[1,2,3].map((n)=><div key={n} className="h-72 animate-pulse rounded-2xl bg-secondary"/>)}</div>:filtered.length===0?<div className="rounded-3xl border border-dashed border-border bg-card px-5 py-14 text-center"><Package className="mx-auto size-10 text-sage-deep"/><h2 className="mt-4 font-display text-xl font-semibold">Ainda não tem produtos</h2><p className="mt-2 text-sm text-muted-foreground">Adicione o primeiro produto para ele aparecer na sua vitrine.</p><Button className="mt-5" onClick={()=>window.location.assign("/painel/produtos/novo")}><Plus/> Adicionar produto</Button></div>:<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{filtered.map((p)=> <article key={p.id} className="overflow-hidden rounded-2xl border border-border bg-card"><label className="absolute ml-3 mt-3 z-10 rounded-full bg-card p-1.5"><input type="checkbox" checked={selected.includes(p.id)} onChange={(e)=>setSelected(e.target.checked?[...selected,p.id]:selected.filter((x)=>x!==p.id))} aria-label={"Seleccionar "+p.nome}/></label><button className="block w-full text-left" onClick={()=>window.location.assign("/painel/produtos/"+p.id)}><div className="aspect-[4/5] bg-secondary"><img src={p.imagens[0]} alt={p.nome} className="size-full object-cover"/></div><div className="p-4"><h2 className="truncate font-semibold">{p.nome}</h2><p className="mt-1 font-semibold">{money(p.preco,p.moeda)}</p><div className="mt-3 flex flex-wrap gap-2"><span className="rounded-full bg-secondary px-2.5 py-1 text-xs">{statusLabel[p.estado]}</span><span className="rounded-full bg-sage-soft px-2.5 py-1 text-xs text-sage-deep">{demoProducts.getStockState(p.stock)}</span></div></div></button><div className="flex items-center justify-between border-t border-border px-3 py-2"><Button size="sm" variant="ghost" onClick={()=>void run(()=>demoProducts.duplicateProduct(p.id),"Produto duplicado.")}><Copy/> Duplicar</Button><div className="flex gap-1"><Button size="icon" variant="ghost" aria-label="Subir produto" onClick={()=>{const i=items.findIndex(x=>x.id===p.id);if(i>0){const next=[...items];[next[i-1],next[i]]=[next[i],next[i-1]];void run(()=>demoProducts.reorderProducts(next.map(x=>x.id)),"Ordem actualizada.");}}}><ArrowUp/></Button><Button size="icon" variant="ghost" aria-label="Descer produto" onClick={()=>{const i=items.findIndex(x=>x.id===p.id);if(i>=0&&i<items.length-1){const next=[...items];[next[i+1],next[i]]=[next[i],next[i+1]];void run(()=>demoProducts.reorderProducts(next.map(x=>x.id)),"Ordem actualizada.");}}}><ArrowDown/></Button><Button size="icon" variant="ghost" aria-label="Eliminar produto" onClick={()=>{if(window.confirm("Eliminar este produto?"))void run(()=>demoProducts.deleteProducts([p.id]),"Produto eliminado.");}}><Trash2/></Button></div></div></article>)}</div>}
     <div className="flex justify-end"><Button variant="outline" onClick={()=>window.location.assign("/painel/produtos/categorias")}>Gerir categorias</Button></div>
   </section>;
+}
+
+export function ProductManager(props: { mode?: Mode; productId?: string }) {
+  return <PainelLayout currentPage="produtos"><ProductManagerContent {...props} /></PainelLayout>;
 }
