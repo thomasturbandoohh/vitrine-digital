@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useAuth } from "@/lib/auth-context";
 import {
   ArrowUpRight, Check, ClipboardCheck, Copy, Eye, Image, MapPin, Package,
   Palette, Share2, Store, Clock3, MessageCircle, ExternalLink,
@@ -23,6 +24,7 @@ function Metric({ icon: Icon, title }: { icon: typeof Eye; title: string }) {
 
 export function PainelDashboard() {
   const { snapshot, loading, error } = useMyStore();
+  const { user } = useAuth();
   const [copied, setCopied] = useState(false);
   const store = snapshot?.draft;
   const items = store ? [
@@ -36,7 +38,6 @@ export function PainelDashboard() {
   ] : [];
   const completed = items.filter((item) => item.done).length;
   const percent = items.length ? Math.round((completed / items.length) * 100) : 0;
-  const link = store ? window.location.origin + "/loja/" + store.slug : "";
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(link);
