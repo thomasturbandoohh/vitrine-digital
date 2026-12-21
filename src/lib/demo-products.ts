@@ -141,6 +141,19 @@ export const demoProducts = {
     }));
     write(CATEGORY_PREFIX + user.id, clean);
   },
+  async renameCategory(oldName: string, newName: string): Promise<void> {
+    await wait();
+    const { user } = await context();
+    const nextName = newName.trim();
+    if (!nextName) throw new Error("Introduza um nome para a categoria.");
+    const categories = read<string[]>(CATEGORY_PREFIX + user.id, ["Novidades", "Acessórios"]);
+    if (categories.some((item) => item.toLocaleLowerCase("pt") === nextName.toLocaleLowerCase("pt") && item !== oldName)) {
+      throw new Error("Já existe uma categoria com esse nome.");
+    }
+    const products = read<DemoProduct[]>(PREFIX + user.id, []);
+    write(PREFIX + user.id, products.map((product) => product.categoriaLoja === oldName ? { ...product, categoriaLoja: nextName } : product));
+    write(CATEGORY_PREFIX + user.id, categories.map((item) => item === oldName ? nextName : item));
+  },
   async listPublicProducts(storeId: string): Promise<DemoProduct[]> {
     await wait();
     const ownerId = storeId.startsWith("store-") ? storeId.slice("store-".length) : "";
