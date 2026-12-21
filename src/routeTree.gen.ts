@@ -101,7 +101,7 @@ export interface FileRoutesById {
   '/painel/estatisticas': typeof PainelEstatisticasRoute
   '/painel/divulgacao': typeof PainelDivulgacaoRoute
   '/loja/$slug': typeof LojaSlugRoute
-  '/explorar': typeof ExplorarIndexRoute
+  '/explorar/': typeof ExplorarIndexRoute
   '/explorar/$categoria': typeof ExplorarCategoriaRoute
   '/loja/$slug/p/$produtoId': typeof LojaProdutoRoute
   '/conta/favoritos': typeof ContaFavoritosRoute
