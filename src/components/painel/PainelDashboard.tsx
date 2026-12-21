@@ -297,7 +297,7 @@ export function PainelDashboard() {
               <Metric icon={MessageCircle} title="Conversas" />
             </Reveal>
             <Reveal delay={200}>
-              <Metric icon={Package} title="Produtos" />
+              <Metric icon={Package} title="Produtos publicados" value={String(publishedProducts)} description="Produtos visíveis na sua vitrine" />
             </Reveal>
           </div>
 
@@ -311,12 +311,6 @@ export function PainelDashboard() {
               </div>
               <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 {[
-                  {
-                    icon: Package,
-                    title: "Produtos",
-                    phase: "Fase 4",
-                    desc: "Apresente os seus artigos.",
-                  },
                   {
                     icon: Store,
                     title: "Explorar e favoritos",
