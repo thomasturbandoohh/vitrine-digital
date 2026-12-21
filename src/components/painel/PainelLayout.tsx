@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import {
   BarChart3, Bell, ChevronRight, ExternalLink, LayoutDashboard, LogOut, Megaphone,
   Menu, MessageCircle, Package, Settings, Store, User,
@@ -54,7 +55,7 @@ function navLink(item: (typeof navItems)[number], active: boolean, compact = fal
   );
 }
 
-export function PainelLayout({ currentPage, children }: { currentPage: PanelPage; children: React.ReactNode }) {
+export function PainelLayout({ currentPage, children }: { currentPage: PanelPage; children: ReactNode }) {
   const { user, status, signOut } = useAuth();
   const { snapshot: storeSnapshot } = useMyStore();
   const [moreOpen, setMoreOpen] = useState(false);
