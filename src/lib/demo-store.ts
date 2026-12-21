@@ -39,7 +39,7 @@ export type DemoStorefront = {
   seccoes: Array<{ id: StoreSectionId; visivel: boolean }>;
   mensagemBoasVindas?: string;
   estado: "rascunho" | "publicada";
-  publicadaEm?: string;
+  publicadaEm?: string | undefined;
   atualizadaEm: string;
 };
 
