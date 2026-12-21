@@ -94,8 +94,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths: '/' | '/entrar' | '/criar-conta' | '/verificar-email' | '/recuperar-senha' | '/onboarding' | '/conta/' | '/conta/perfil' | '/conta/definicoes' | '/painel' | '/painel/vitrine' | '/painel/produtos' | '/painel/produtos/novo' | '/painel/produtos/$id' | '/painel/produtos/categorias' | '/painel/conversas' | '/painel/estatisticas' | '/painel/divulgacao' | '/loja/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/entrar' | '/criar-conta' | '/verificar-email' | '/recuperar-senha' | '/onboarding' | '/conta/' | '/conta/perfil' | '/conta/definicoes' | '/painel' | '/painel/vitrine' | '/painel/produtos' | '/painel/conversas' | '/painel/estatisticas' | '/painel/divulgacao' | '/loja/$slug'
-  id: '__root__' | '/' | '/entrar' | '/criar-conta' | '/verificar-email' | '/recuperar-senha' | '/onboarding' | '/conta/' | '/conta/perfil' | '/conta/definicoes' | '/painel' | '/painel/vitrine' | '/painel/produtos' | '/painel/conversas' | '/painel/estatisticas' | '/painel/divulgacao' | '/loja/$slug'
+  to: '/' | '/entrar' | '/criar-conta' | '/verificar-email' | '/recuperar-senha' | '/onboarding' | '/conta/' | '/conta/perfil' | '/conta/definicoes' | '/painel' | '/painel/vitrine' | '/painel/produtos' | '/painel/produtos/novo' | '/painel/produtos/$id' | '/painel/produtos/categorias' | '/painel/conversas' | '/painel/estatisticas' | '/painel/divulgacao' | '/loja/$slug'
+  id: '__root__' | '/' | '/entrar' | '/criar-conta' | '/verificar-email' | '/recuperar-senha' | '/onboarding' | '/conta/' | '/conta/perfil' | '/conta/definicoes' | '/painel' | '/painel/vitrine' | '/painel/produtos' | '/painel/produtos/novo' | '/painel/produtos/$id' | '/painel/produtos/categorias' | '/painel/conversas' | '/painel/estatisticas' | '/painel/divulgacao' | '/loja/$slug'
   fileRoutesById: FileRoutesById
 }
 declare module '@tanstack/react-router' {
