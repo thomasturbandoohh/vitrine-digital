@@ -340,7 +340,32 @@ export function StoreEditor() {
             <div className="swap-in space-y-6">
               <SectionTitle eyebrow="03 · Informações" title="Ajude os clientes a encontrar a loja" description="Indique onde está, quando está aberta e como os compradores podem receber as encomendas." />
               <div className="grid gap-4 sm:grid-cols-2"><Field label="Cidade"><Input value={draft.informacoes.cidade} onChange={(event) => update({ informacoes: { cidade: event.target.value } })} placeholder="Luanda" /></Field><Field label="Bairro (opcional)"><Input value={draft.informacoes.bairro || ""} onChange={(event) => update({ informacoes: { bairro: event.target.value } })} placeholder="Maianga" /></Field></div>
-              <div><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold">Horário de funcionamento</h3><Button type="button" variant="outline" size="sm" onClick={() => { const monday = draft.informacoes.horario.segunda; update({ informacoes: { horario: Object.fromEntries(["segunda","terca","quarta","quinta","sexta"].map((day) => [day, { ...monday }])) as Partial<DemoStorefront["informacoes"]["horario"] } }); toast("Horário aplicado aos dias úteis"); }}>Aplicar aos dias úteis</Button></div>
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-semibold">Horário de funcionamento</h3>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      const monday = draft.informacoes.horario.segunda;
+                      update({
+                        informacoes: {
+                          horario: {
+                            segunda: { ...monday },
+                            terca: { ...monday },
+                            quarta: { ...monday },
+                            quinta: { ...monday },
+                            sexta: { ...monday },
+                          },
+                        },
+                      });
+                      toast("Horário aplicado aos dias úteis");
+                    }}
+                  >
+                    Aplicar aos dias úteis
+                  </Button>
+                </div>
                 <div className="mt-3 space-y-2">{storeDays.map((day) => { const hours = draft.informacoes.horario[day.key]; return <div key={day.key} className="grid grid-cols-[1fr_auto_auto] items-center gap-2 rounded-xl bg-secondary/60 p-3"><span className="text-xs font-medium">{day.label}</span><Switch checked={hours.aberto} onCheckedChange={(checked) => update({ informacoes: { horario: { [day.key]: { ...hours, aberto: checked } } } })} aria-label={day.label + " aberto"} /><div className="flex items-center gap-1">{hours.aberto ? <><Input type="time" aria-label={day.label + " abertura"} value={hours.abertura} onChange={(event) => update({ informacoes: { horario: { [day.key]: { ...hours, abertura: event.target.value } } } })} className="h-8 w-[88px] px-2 text-xs" /><span className="text-xs text-muted-foreground">—</span><Input type="time" aria-label={day.label + " fecho"} value={hours.fecho} onChange={(event) => update({ informacoes: { horario: { [day.key]: { ...hours, fecho: event.target.value } } } })} className="h-8 w-[88px] px-2 text-xs" /></> : <span className="w-[188px] text-right text-xs text-muted-foreground">Fechado</span>}</div></div>; })}</div>
               </div>
               <Field label="Formas de entrega"><div className="flex flex-wrap gap-2">{deliveryOptions.map((item) => { const active = draft.informacoes.entregas.includes(item.value); return <button type="button" key={item.value} aria-pressed={active} onClick={() => update({ informacoes: { entregas: active ? draft.informacoes.entregas.filter((value) => value !== item.value) : [...draft.informacoes.entregas, item.value] } })} className={cn("rounded-full border px-3 py-2 text-xs font-medium", active ? "border-sage bg-sage-soft text-sage-deep" : "border-border hover:bg-secondary")}>{active && <Check className="mr-1 inline size-3" />}{item.label}</button>; })}</div></Field>
