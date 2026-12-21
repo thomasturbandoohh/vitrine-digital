@@ -48,7 +48,6 @@ const navItems = [
     label: "Produtos",
     href: "/painel/produtos",
     icon: Package,
-    phase: "Fase 4",
   },
   {
     key: "conversas" as const,
