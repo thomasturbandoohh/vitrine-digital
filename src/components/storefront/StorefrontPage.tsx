@@ -1,7 +1,8 @@
 import { useEffect } from "react";
+import type { ReactNode } from "react";
 import {
   ArrowUpRight, Facebook, Globe, Heart, Instagram, MapPin, MessageCircle,
-  Music2, Share2, Store, Clock3, Truck,
+  Music2, Share2, Store, Clock3, Truck, Eye,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -9,7 +10,8 @@ import { Logo } from "@/components/landing/Logo";
 import { ProductImage, StoreAvatar } from "@/components/landing/primitives";
 import { stores } from "@/data/catalog";
 import { useRegion } from "@/hooks/use-region";
-import type { DemoStorefront, StoreAccent } from "@/lib/demo-store";
+import { useAuth } from "@/lib/auth-context";
+import type { DemoStorefront, StoreAccent, StoreSectionId } from "@/lib/demo-store";
 import { PLATFORM_NAME, site } from "@/config/site";
 
 const accents: Record<StoreAccent, string> = {
@@ -22,40 +24,67 @@ const accents: Record<StoreAccent, string> = {
 };
 const dayKeys = ["domingo", "segunda", "terca", "quarta", "quinta", "sexta", "sabado"] as const;
 const dayLabels = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+const sectionTitles: Record<StoreSectionId, string> = {
+  destaques: "Destaques",
+  produtos: "Todos os produtos",
+  sobre: "Sobre a loja",
+  horario: "Horário e localização",
+  contactos: "Contactos e redes",
+};
 
 function isOpenNow(store: DemoStorefront): boolean {
   const now = new Date();
-  const day = dayKeys[now.getDay()]!;
-  const hours = store.informacoes.horario[day];
+  const hours = store.informacoes.horario[dayKeys[now.getDay()]!];
   if (!hours?.aberto) return false;
   const current = now.getHours() * 60 + now.getMinutes();
   const start = Number(hours.abertura.slice(0, 2)) * 60 + Number(hours.abertura.slice(3, 5));
   const end = Number(hours.fecho.slice(0, 2)) * 60 + Number(hours.fecho.slice(3, 5));
   return current >= start && current <= end;
 }
-function StoreStatus({ open }: { open: boolean }) {
+function initials(name: string): string {
+  return name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "V";
+}
+function socialUrl(value: string, kind: "instagram" | "facebook" | "tiktok" | "site"): string {
+  if (/^https?:\/\//i.test(value)) return value;
+  if (kind === "instagram") return "https://instagram.com/" + value.replace(/^@/, "");
+  if (kind === "tiktok") return "https://tiktok.com/@" + value.replace(/^@/, "");
+  if (kind === "facebook") return "https://facebook.com/" + value.replace(/^@/, "");
+  return "https://" + value;
+}
+function SectionHeading({ eyebrow, title, accent }: { eyebrow: string; title: string; accent: string }) {
   return (
-    <span className={open ? "rounded-full bg-sage-soft px-3 py-1.5 text-xs font-semibold text-sage-deep" : "rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold text-muted-foreground"}>
+    <div className="mb-5">
+      <p className="text-xs font-semibold uppercase tracking-[.14em]" style={{ color: accent }}>{eyebrow}</p>
+      <h2 className="mt-2 font-display text-2xl font-bold sm:text-3xl">{title}</h2>
+    </div>
+  );
+}
+export function StoreStatusPill({ open }: { open: boolean }) {
+  return (
+    <span className={open ? "inline-flex items-center rounded-full bg-sage-soft px-3 py-1.5 text-xs font-semibold text-sage-deep" : "inline-flex items-center rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold text-muted-foreground"}>
       <span className={"mr-1.5 inline-block size-1.5 rounded-full " + (open ? "bg-sage" : "bg-muted-foreground")} />
       {open ? "Aberto agora" : "Fechado"}
     </span>
   );
 }
-function StoreProductGrid({ store, compact = false }: { store: DemoStorefront; compact?: boolean }) {
+function StoreProducts({ store, accent, owner, featured = false }: { store: DemoStorefront; accent: string; owner: boolean; featured?: boolean }) {
   const { price } = useRegion();
   const catalog = stores.find((item) => item.slug === store.slug);
-  if (!catalog?.products.length) {
+  const products = catalog?.products ?? [];
+  if (!products.length) {
     return (
       <div className="rounded-2xl border border-dashed border-border bg-card/70 px-5 py-12 text-center">
         <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-sage-soft text-sage-deep"><Store className="size-5" /></span>
-        <h3 className="mt-4 font-display text-lg font-semibold">Esta vitrine ainda não tem produtos publicados.</h3>
-        <p className="mt-2 text-sm text-muted-foreground">Os produtos desta loja vão aparecer aqui quando estiverem disponíveis.</p>
+        <h3 className="mt-4 font-display text-lg font-semibold">{owner ? "Adicione os seus primeiros produtos" : "Esta vitrine ainda não tem produtos publicados."}</h3>
+        <p className="mt-2 text-sm text-muted-foreground">{owner ? "A gestão de produtos estará disponível na Fase 4." : "Os produtos desta loja vão aparecer aqui quando estiverem disponíveis."}</p>
+        {owner && <a href="/painel/produtos" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold" style={{ color: accent }}>Ver produtos <ArrowUpRight className="size-4" /></a>}
       </div>
     );
   }
+  const visibleProducts = featured ? products.slice(0, 3) : products;
   return (
     <div className={"grid gap-3 " + (store.aparencia.layoutProdutos === "lista" ? "grid-cols-1" : store.aparencia.layoutProdutos === "grelha-grande" ? "grid-cols-2" : "grid-cols-2 md:grid-cols-3")}>
-      {catalog.products.map((product) => (
+      {visibleProducts.map((product) => (
         <button
           key={product.id}
           type="button"
@@ -70,7 +99,7 @@ function StoreProductGrid({ store, compact = false }: { store: DemoStorefront; c
           <span className={store.aparencia.layoutProdutos === "lista" ? "min-w-0 flex-1 py-1 pr-2" : "block p-3"}>
             <span className="block truncate text-sm font-semibold">{product.name}</span>
             <span className="mt-1 block text-sm text-muted-foreground">{price(product.price)}</span>
-            {!compact && <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-sage-deep">Ver produto <ArrowUpRight className="size-3" /></span>}
+            {!featured && <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold" style={{ color: accent }}>Ver produto <ArrowUpRight className="size-3" /></span>}
           </span>
         </button>
       ))}
@@ -87,12 +116,14 @@ export function StorefrontPage({
   isOwner?: boolean;
   preview?: boolean;
 }) {
+  const { user } = useAuth();
   const accent = accents[store.aparencia.corDestaque];
   const accentText = store.aparencia.corDestaque === "areia" ? "#24231f" : "#ffffff";
   const pageBackground = store.aparencia.fundo === "branco" ? "#ffffff" : store.aparencia.fundo === "areia" ? "oklch(0.948 0.026 92)" : "oklch(0.981 0.003 85)";
-  const catalog = stores.find((item) => item.slug === store.slug);
-  const visible = (id: string) => store.seccoes.find((section) => section.id === id)?.visivel !== false;
   const open = isOpenNow(store);
+  const rounded = store.aparencia.cantos === "suaves" ? "rounded-3xl" : "rounded-lg";
+  const socials = store.informacoes.redes;
+  const hasSocials = Object.values(socials).some(Boolean);
 
   useEffect(() => {
     if (preview) return;
@@ -120,23 +151,78 @@ export function StorefrontPage({
       toast.error("Não foi possível copiar o link.");
     }
   };
-  const actionButtons = (
+  const actions = (
     <>
-      <Button
-        className="w-full"
-        style={{ backgroundColor: accent, color: accentText }}
-        onClick={() => toast("Conversar com o vendedor", { description: "O chat com vendedores chega na Fase 6." })}
-      >
+      <Button className="w-full" style={{ backgroundColor: accent, color: accentText }} onClick={() => toast("Conversar com o vendedor", { description: "O chat com vendedores chega na Fase 6." })}>
         <MessageCircle /> Conversar com o vendedor
       </Button>
-      <Button variant="outline" size="icon" aria-label="Guardar loja" onClick={() => toast("Favoritos", { description: "Guardar lojas chega na Fase 5." })}>
-        <Heart />
-      </Button>
-      <Button variant="outline" size="icon" aria-label="Partilhar vitrine" onClick={() => void share()}>
-        <Share2 />
-      </Button>
+      <Button variant="outline" size="icon" aria-label="Guardar loja" onClick={() => toast("Favoritos", { description: "Guardar lojas chega na Fase 5." })}><Heart /></Button>
+      <Button variant="outline" size="icon" aria-label="Partilhar vitrine" onClick={() => void share()}><Share2 /></Button>
     </>
   );
+
+  const sectionContent: Record<StoreSectionId, ReactNode> = {
+    destaques: (
+      <section className="mt-12 sm:mt-16">
+        <div className="mb-5 flex items-end justify-between gap-3">
+          <SectionHeading eyebrow="Escolhas da loja" title={sectionTitles.destaques} accent={accent} />
+          <span className="pb-5 text-xs text-muted-foreground">Selecção da loja</span>
+        </div>
+        <StoreProducts store={store} accent={accent} owner={isOwner} featured />
+      </section>
+    ),
+    produtos: (
+      <section className="mt-12 sm:mt-16">
+        <SectionHeading eyebrow="Descubra" title={sectionTitles.produtos} accent={accent} />
+        <StoreProducts store={store} accent={accent} owner={isOwner} />
+      </section>
+    ),
+    sobre: (
+      <section className={"mt-12 grid gap-5 border border-border bg-card p-5 sm:mt-16 sm:grid-cols-[auto_1fr] sm:items-center sm:p-8 " + rounded}>
+        {store.logo ? <img src={store.logo} alt="" className="size-14 rounded-xl object-cover" /> : <span className="flex size-14 items-center justify-center rounded-xl bg-sage-soft text-sage-deep"><Store className="size-6" /></span>}
+        <div><p className="text-xs font-semibold uppercase tracking-[.14em]" style={{ color: accent }}>A nossa história</p><h2 className="mt-1 font-display text-xl font-bold">{sectionTitles.sobre}</h2><p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{store.sobre || store.descricaoCurta}</p></div>
+      </section>
+    ),
+    horario: (
+      <section className={"mt-12 grid gap-5 border border-border bg-card p-5 sm:mt-16 sm:grid-cols-2 sm:p-8 " + rounded}>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[.14em]" style={{ color: accent }}>Visite-nos</p>
+          <h2 className="mt-2 font-display text-2xl font-bold">{sectionTitles.horario}</h2>
+          <div className="mt-4"><StoreStatusPill open={open} /></div>
+          <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground"><MapPin className="size-4" />{store.informacoes.cidade}{store.informacoes.bairro ? ", " + store.informacoes.bairro : ""}</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {store.informacoes.entregas.map((value) => <span key={value} className="inline-flex items-center gap-1 rounded-full bg-secondary px-3 py-1.5 text-xs"><Truck className="size-3" />{value === "entrega-local" ? "Entrega local" : value === "levantamento" ? "Levantamento na loja" : "Envio nacional"}</span>)}
+          </div>
+          <p className="mt-5 text-xs text-muted-foreground">Pagamentos combinados directamente com o vendedor:</p>
+          <div className="mt-2 flex flex-wrap gap-2">{store.informacoes.pagamentosAceites.map((value) => <span key={value} className="rounded-full bg-sage-soft px-3 py-1 text-xs text-sage-deep">{value}</span>)}</div>
+        </div>
+        <div className="rounded-2xl bg-secondary/70 p-4">
+          <div className="mb-3 flex items-center gap-2 text-sm font-semibold"><Clock3 className="size-4" /> Horário semanal</div>
+          <div className="space-y-2">
+            {dayKeys.slice(1).concat(dayKeys[0]).map((day, index) => {
+              const hours = store.informacoes.horario[day];
+              return <div key={day} className="flex items-center justify-between gap-3 border-b border-border/60 pb-2 text-xs last:border-0"><span className="text-muted-foreground">{dayLabels[(index + 1) % 7]}</span><span className="font-medium">{hours?.aberto ? hours.abertura + " — " + hours.fecho : "Fechado"}</span></div>;
+            })}
+          </div>
+        </div>
+      </section>
+    ),
+    contactos: (
+      hasSocials ? (
+        <section className={"mt-12 border border-border bg-card p-5 sm:mt-16 sm:p-8 " + rounded}>
+          <p className="text-xs font-semibold uppercase tracking-[.14em]" style={{ color: accent }}>Fale connosco</p>
+          <h2 className="mt-2 font-display text-2xl font-bold">{sectionTitles.contactos}</h2>
+          <div className="mt-5 flex flex-wrap gap-3">
+            {socials.instagram && <a href={socialUrl(socials.instagram, "instagram")} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm"><Instagram className="size-4" /> Instagram</a>}
+            {socials.facebook && <a href={socialUrl(socials.facebook, "facebook")} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm"><Facebook className="size-4" /> Facebook</a>}
+            {socials.tiktok && <a href={socialUrl(socials.tiktok, "tiktok")} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm"><Music2 className="size-4" /> TikTok</a>}
+            {socials.site && <a href={socialUrl(socials.site, "site")} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm"><Globe className="size-4" /> Site</a>}
+          </div>
+        </section>
+      ) : null
+    ),
+  };
+  const visibleSections = store.seccoes.filter((section) => section.visivel);
 
   return (
     <div className="min-h-[680px] overflow-hidden bg-background text-foreground" style={{ backgroundColor: pageBackground, "--store-accent": accent } as React.CSSProperties}>
@@ -146,38 +232,34 @@ export function StorefrontPage({
             <a href="/" aria-label="Voltar à página inicial"><Logo /></a>
             <a href="/#vitrines" className="hidden text-sm text-muted-foreground transition-colors hover:text-foreground sm:inline-flex">Explorar vitrines</a>
             <div className="ml-auto">
-              <a href="/entrar" className="text-sm font-semibold hover:text-sage-deep">Entrar</a>
+              {user ? (
+                <a href={user.tipo === "vendedor" ? "/painel" : "/conta"} className="inline-flex items-center gap-2 rounded-full border border-border bg-card/80 py-1 pl-1 pr-3 text-sm font-semibold">
+                  <span className="flex size-8 items-center justify-center overflow-hidden rounded-full bg-sage-soft text-xs text-sage-deep">{user.avatar ? <img src={user.avatar} alt="" className="size-full object-cover" /> : initials(user.nome)}</span>
+                  <span className="hidden sm:inline">{user.nome.split(" ")[0]}</span>
+                </a>
+              ) : <a href="/entrar" className="text-sm font-semibold hover:text-sage-deep">Entrar</a>}
             </div>
           </div>
         </div>
       )}
-      {preview && (
-        <div className="border-b border-border bg-card px-4 py-2 text-center text-xs font-semibold text-muted-foreground">
-          Pré-visualização em tempo real · Apenas o proprietário vê estas alterações
-        </div>
-      )}
+      {preview && <div className="border-b border-border bg-card px-4 py-2 text-center text-xs font-semibold text-muted-foreground">Pré-visualização em tempo real · Apenas o proprietário vê estas alterações</div>}
       {isOwner && !preview && (
         <div className="mx-auto mt-3 flex max-w-6xl flex-wrap items-center justify-between gap-3 rounded-2xl bg-sage-soft px-4 py-3 text-sm text-sage-deep">
-          <span>Está a ver a sua vitrine como os compradores a veem.</span>
+          <span>{store.estado === "rascunho" ? "Rascunho: só você vê esta página." : "Está a ver a sua vitrine como os compradores a veem."}</span>
           <Button size="sm" variant="sage" onClick={() => window.location.assign("/painel/vitrine")}>Editar vitrine</Button>
         </div>
       )}
+
       <main className="mx-auto max-w-6xl px-4 pb-28 pt-5 sm:px-6 sm:pb-16 sm:pt-8">
         <header>
           {store.aparencia.estiloCapa !== "sem-capa" ? (
-            <div className={"relative overflow-hidden bg-sand " + (store.aparencia.estiloCapa === "compacta" ? "h-36 sm:h-40" : "h-48 sm:h-80") + (store.aparencia.cantos === "suaves" ? " rounded-3xl" : " rounded-lg")}>
-              {store.capa ? (
-                <img src={store.capa} alt={"Capa da loja " + store.nomeComercial} className="size-full object-cover" style={{ objectPosition: "center " + store.capaPosicao + "%" }} />
-              ) : (
-                <div className="size-full" style={{ backgroundColor: "color-mix(in oklch, " + accent + " 8%, transparent)" }} />
-              )}
+            <div className={"relative overflow-hidden bg-sand " + (store.aparencia.estiloCapa === "compacta" ? "h-36 sm:h-40" : "h-48 sm:h-80") + " " + rounded}>
+              {store.capa ? <img src={store.capa} alt={"Capa da loja " + store.nomeComercial} className="size-full object-cover" style={{ objectPosition: "center " + store.capaPosicao + "%" }} /> : <div className="size-full" style={{ backgroundColor: "color-mix(in oklch, " + accent + " 8%, transparent)" }} />}
             </div>
-          ) : (
-            <div className="h-24 rounded-3xl" style={{ backgroundColor: accent + "18" }} />
-          )}
+          ) : <div className={"h-24 " + rounded} style={{ backgroundColor: "color-mix(in oklch, " + accent + " 8%, transparent)" }} />}
           <div className="relative mx-auto -mt-10 flex max-w-4xl flex-col items-center px-4 text-center sm:-mt-12">
             <div className="flex size-20 items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-card shadow-soft sm:size-24">
-              {store.logo ? <img src={store.logo} alt={"Logótipo de " + store.nomeComercial} className="size-full object-cover" /> : <StoreAvatar initials={store.nomeComercial.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "V"} tone="bg-sage-soft text-sage-deep" className="size-full rounded-none text-xl" />}
+              {store.logo ? <img src={store.logo} alt={"Logótipo de " + store.nomeComercial} className="size-full object-cover" /> : <StoreAvatar initials={initials(store.nomeComercial)} tone="bg-sage-soft text-sage-deep" className="size-full rounded-none text-xl" />}
             </div>
             <h1 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-4xl">{store.nomeComercial || "A sua vitrine"}</h1>
             <div className="mt-3 flex flex-wrap justify-center gap-2">
@@ -186,74 +268,19 @@ export function StorefrontPage({
             </div>
             {store.mensagemBoasVindas && <p className="mt-4 text-sm font-medium" style={{ color: accent }}>{store.mensagemBoasVindas}</p>}
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">{store.descricaoCurta}</p>
-            <div className="mt-6 hidden w-full max-w-lg items-center gap-2 sm:flex">{actionButtons}</div>
+            <div className="mt-6 hidden w-full max-w-lg items-center gap-2 sm:flex">{actions}</div>
           </div>
         </header>
 
-        {visible("destaques") && (
-          <section className="mt-12 sm:mt-16">
-            <div className="mb-5 flex items-end justify-between gap-3">
-              <div><p className="text-xs font-semibold uppercase tracking-[.14em]" style={{ color: accent }}>Escolhas da loja</p><h2 className="mt-2 font-display text-2xl font-bold sm:text-3xl">Destaques</h2></div>
-              {catalog && <span className="text-xs text-muted-foreground">{catalog.products.length} artigos</span>}
-            </div>
-            <StoreProductGrid store={store} compact />
-          </section>
-        )}
-        {visible("produtos") && (
-          <section className="mt-12 sm:mt-16">
-            <div className="mb-5"><p className="text-xs font-semibold uppercase tracking-[.14em]" style={{ color: accent }}>Descubra</p><h2 className="mt-2 font-display text-2xl font-bold sm:text-3xl">Todos os produtos</h2></div>
-            <StoreProductGrid store={store} />
-          </section>
-        )}
-        {visible("sobre") && (
-          <section className="mt-12 grid gap-5 rounded-3xl border border-border bg-card p-5 sm:mt-16 sm:grid-cols-[auto_1fr] sm:items-center sm:p-8">
-            {store.logo ? <img src={store.logo} alt="" className="size-14 rounded-xl object-cover" /> : <span className="flex size-14 items-center justify-center rounded-xl bg-sage-soft text-sage-deep"><Store className="size-6" /></span>}
-            <div><p className="text-xs font-semibold uppercase tracking-[.14em]" style={{ color: accent }}>A nossa história</p><h2 className="mt-1 font-display text-xl font-bold">Sobre a loja</h2><p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{store.sobre || store.descricaoCurta}</p></div>
-          </section>
-        )}
-        {visible("horario") && (
-          <section className="mt-12 grid gap-5 rounded-3xl border border-border bg-card p-5 sm:mt-16 sm:grid-cols-2 sm:p-8">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[.14em]" style={{ color: accent }}>Visite-nos</p>
-              <h2 className="mt-2 font-display text-2xl font-bold">Horário e localização</h2>
-              <div className="mt-4"><StoreStatus open={open} /></div>
-              <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground"><MapPin className="size-4" />{store.informacoes.cidade}{store.informacoes.bairro ? ", " + store.informacoes.bairro : ""}</p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {store.informacoes.entregas.map((value) => <span key={value} className="inline-flex items-center gap-1 rounded-full bg-secondary px-3 py-1.5 text-xs"><Truck className="size-3" />{value === "entrega-local" ? "Entrega local" : value === "levantamento" ? "Levantamento na loja" : "Envio nacional"}</span>)}
-              </div>
-              <p className="mt-5 text-xs text-muted-foreground">Pagamentos combinados directamente com o vendedor:</p>
-              <div className="mt-2 flex flex-wrap gap-2">{store.informacoes.pagamentosAceites.map((value) => <span key={value} className="rounded-full bg-sage-soft px-3 py-1 text-xs text-sage-deep">{value}</span>)}</div>
-            </div>
-            <div className="rounded-2xl bg-secondary/70 p-4">
-              <div className="mb-3 flex items-center gap-2 text-sm font-semibold"><Clock3 className="size-4" /> Horário semanal</div>
-              <div className="space-y-2">
-                {dayKeys.slice(1).concat(dayKeys[0]).map((day, index) => {
-                  const hours = store.informacoes.horario[day];
-                  return <div key={day} className="flex items-center justify-between gap-3 border-b border-border/60 pb-2 text-xs last:border-0"><span className="text-muted-foreground">{dayLabels[(index + 1) % 7]}</span><span className="font-medium">{hours?.aberto ? hours.abertura + " — " + hours.fecho : "Fechado"}</span></div>;
-                })}
-              </div>
-            </div>
-          </section>
-        )}
-        {visible("contactos") && Object.values(store.informacoes.redes).some(Boolean) && (
-          <section className="mt-12 rounded-3xl border border-border bg-card p-5 sm:mt-16 sm:p-8">
-            <p className="text-xs font-semibold uppercase tracking-[.14em]" style={{ color: accent }}>Fale connosco</p>
-            <h2 className="mt-2 font-display text-2xl font-bold">Contactos e redes</h2>
-            <div className="mt-5 flex flex-wrap gap-3">
-              {store.informacoes.redes.instagram && <a href={store.informacoes.redes.instagram.startsWith("http") ? store.informacoes.redes.instagram : "https://instagram.com/" + store.informacoes.redes.instagram.replace(/^@/, "")} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm"><Instagram className="size-4" /> Instagram</a>}
-              {store.informacoes.redes.facebook && <a href={store.informacoes.redes.facebook} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm"><Facebook className="size-4" /> Facebook</a>}
-              {store.informacoes.redes.tiktok && <a href={store.informacoes.redes.tiktok.startsWith("http") ? store.informacoes.redes.tiktok : "https://tiktok.com/@" + store.informacoes.redes.tiktok.replace(/^@/, "")} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm"><Music2 className="size-4" /> TikTok</a>}
-              {store.informacoes.redes.site && <a href={store.informacoes.redes.site} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm"><Globe className="size-4" /> Site</a>}
-            </div>
-          </section>
-        )}
+        {visibleSections.map((section) => <div key={section.id}>{sectionContent[section.id]}</div>)}
+
         <footer className="mt-14 border-t border-border py-8 text-center text-xs text-muted-foreground">
           Vitrine criada com <a href="/" className="font-semibold text-foreground">{PLATFORM_NAME}</a> · <a href="/criar-conta?tipo=vendedor" className="font-semibold text-foreground hover:underline">Crie a sua vitrine</a>
         </footer>
       </main>
       {!preview && (
         <div className="glass fixed inset-x-3 bottom-3 z-40 flex items-center gap-2 rounded-2xl p-2 shadow-float sm:hidden">
-          {actionButtons}
+          {actions}
         </div>
       )}
       {preview && <div className="h-4" />}
