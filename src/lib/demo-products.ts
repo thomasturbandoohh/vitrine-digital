@@ -131,6 +131,14 @@ export const demoProducts = {
   async saveCategories(lista: string[]): Promise<void> {
     await wait(); const { user } = await context(); const clean = [...new Set(lista.map((x) => x.trim()).filter(Boolean))];
     if (clean.length > 12) throw new Error("Pode criar até 12 categorias.");
+    const current = read<DemoProduct[]>(PREFIX + user.id, []);
+    write(PREFIX + user.id, current.map((product) => {
+      if (product.categoriaLoja && !clean.includes(product.categoriaLoja)) {
+        const { categoriaLoja: _removed, ...rest } = product;
+        return rest;
+      }
+      return product;
+    }));
     write(CATEGORY_PREFIX + user.id, clean);
   },
   async listPublicProducts(storeId: string): Promise<DemoProduct[]> {
