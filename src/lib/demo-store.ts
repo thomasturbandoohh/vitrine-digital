@@ -254,6 +254,8 @@ export const demoStore = {
     await wait();
     const user = await currentUser();
     const current = await snapshotFor(user);
+    const slugCheck = await this.checkSlugAvailability(current.draft.slug);
+    if (!slugCheck.available) throw new Error("Este endereço já está em uso. Escolha outro link para a sua vitrine.");
     const missing = [
       !current.draft.nomeComercial.trim() ? "Nome comercial" : "",
       !current.draft.categoria.trim() ? "Categoria" : "",
@@ -297,21 +299,22 @@ export const demoStore = {
     const user = await currentUser();
     const slug = slugify(input);
     const own = readSnapshot(user.id)?.draft.slug;
-    const used = new Set(RESERVED.filter((item) => item !== own));
+    // As seis vitrines de exemplo ficam reservadas; apenas o vendedor seed conserva atelier-mwana.
+    const used = new Set(RESERVED.filter((item) => !(user.id === "demo-seller" && item === "atelier-mwana")));
     const local = localStorageSafe();
     if (local) {
       for (let index = 0; index < local.length; index += 1) {
         const key = local.key(index);
-        if (!key || !key.startsWith(PREFIX)) continue;
+        if (!key || !key.startsWith(PREFIX) || key === PREFIX + user.id) continue;
         try {
           const snapshot = JSON.parse(local.getItem(key) || "null") as StoreSnapshot | null;
-          if (snapshot?.draft.slug && key !== PREFIX + user.id) used.add(snapshot.draft.slug);
+          if (snapshot?.draft.slug) used.add(snapshot.draft.slug);
         } catch {
           // Ignora registos locais inválidos.
         }
       }
     }
-    const available = slug.length >= 3 && slug.length <= 40 && !used.has(slug);
+    const available = slug.length >= 3 && slug.length <= 40 && !used.has(slug) && (!own || slug === own || !used.has(own));
     const suggestions = available ? [] : [slug + "-loja", slug + "-ao"].filter((value) => value.length <= 40 && !used.has(value));
     return { available, suggestions };
   },
@@ -332,6 +335,16 @@ export const demoStore = {
         } catch {
           // Ignora registos locais inválidos.
         }
+      }
+      // A conta demo seed pode alterar o slug; não exponha o URL antigo por fallback.
+      try {
+        const seed = local?.getItem(PREFIX + "demo-seller");
+        if (seed && slug === "atelier-mwana") {
+          const snapshot = JSON.parse(seed) as StoreSnapshot;
+          return snapshot.published?.slug === slug ? snapshot.published : null;
+        }
+      } catch {
+        // Um registo seed inválido não deve impedir a pesquisa dos exemplos públicos.
       }
       // Uma vitrine que existe localmente mas está em rascunho nunca cai no fallback público.
       if (hasLocalSnapshotForSlug) return null;
