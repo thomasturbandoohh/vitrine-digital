@@ -75,21 +75,24 @@ function ChoiceTile({ label, selected, onClick, children }: { label: string; sel
 async function resizeImage(file: File, kind: "logo" | "cover"): Promise<string> {
   if (!file.type.startsWith("image/")) throw new Error("Escolha uma imagem PNG ou JPG.");
   if (file.size > 16 * 1024 * 1024) throw new Error("A imagem é demasiado grande. Escolha um ficheiro até 16 MB.");
+  if (file.type !== "image/png" && file.type !== "image/jpeg") throw new Error("Escolha uma imagem PNG ou JPG.");
   const bitmap = await createImageBitmap(file);
   const target = kind === "logo" ? 256 : 1600;
   const width = kind === "logo" ? 256 : Math.min(target, bitmap.width);
-  const height = kind === "logo" ? 256 : Math.round(width * 6 / 16);
+  const height = kind === "logo" ? 256 : Math.max(1, Math.round(bitmap.height * (width / bitmap.width)));
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Não foi possível processar esta imagem.");
-  const scale = Math.max(width / bitmap.width, height / bitmap.height);
-  const sourceWidth = width / scale;
-  const sourceHeight = height / scale;
-  const sourceX = (bitmap.width - sourceWidth) / 2;
-  const sourceY = (bitmap.height - sourceHeight) / 2;
-  context.drawImage(bitmap, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, width, height);
+  if (kind === "logo") {
+    const side = Math.min(bitmap.width, bitmap.height);
+    const sourceX = (bitmap.width - side) / 2;
+    const sourceY = (bitmap.height - side) / 2;
+    context.drawImage(bitmap, sourceX, sourceY, side, side, 0, 0, width, height);
+  } else {
+    context.drawImage(bitmap, 0, 0, width, height);
+  }
   bitmap.close();
   return canvas.toDataURL(kind === "logo" ? "image/png" : "image/jpeg", 0.82);
 }
@@ -124,7 +127,7 @@ function ImageDropzone({ title, value, kind, onChange }: { title: string; value?
         {value && <div className="absolute inset-x-2 bottom-2 flex gap-2"><Button type="button" size="sm" variant="secondary" className="flex-1 bg-card/90" onClick={() => inputRef.current?.click()}>Trocar</Button><Button type="button" size="icon-sm" variant="secondary" className="bg-card/90" aria-label="Remover imagem" onClick={() => onChange(undefined)}><Trash2 /></Button></div>}
         {processing && <div className="absolute inset-0 flex items-center justify-center bg-background/80 text-xs font-semibold">A processar…</div>}
       </div>
-      <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(event) => void process(event.target.files?.[0])} />
+      <input ref={inputRef} type="file" accept="image/png,image/jpeg" className="sr-only" onChange={(event) => void process(event.target.files?.[0])} />
     </div>
   );
 }
@@ -202,13 +205,18 @@ export function StoreEditor() {
       return;
     }
     setSlugStatus("checking");
+    let active = true;
     const timer = window.setTimeout(() => {
       void demoStore.checkSlugAvailability(draft.slug).then((result) => {
+        if (!active) return;
         setSlugStatus(result.available ? "available" : "used");
         setSlugSuggestions(result.suggestions);
-      }).catch(() => setSlugStatus("idle"));
+      }).catch(() => { if (active) setSlugStatus("idle"); });
     }, 500);
-    return () => window.clearTimeout(timer);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
   }, [draft?.slug]);
 
   const publishNow = async () => {
@@ -355,7 +363,7 @@ export function StoreEditor() {
               <Button variant="outline" onClick={() => void copyLink()}><Link2 /> Copiar link</Button>
               <section className="rounded-2xl border border-border bg-secondary/50 p-4">
                 <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-wide text-sage-deep">Estado da vitrine</p><h3 className="mt-2 font-display text-xl font-bold">{published ? "A sua vitrine está online" : "Ainda em rascunho"}</h3></div><span className={published ? "rounded-full bg-sage-soft px-3 py-1.5 text-xs font-semibold text-sage-deep" : "rounded-full bg-sand px-3 py-1.5 text-xs font-semibold"}>{published ? "Publicada" : "Rascunho"}</span></div>
-                {published ? <><p className="mt-3 text-sm text-muted-foreground">Publicada em {published.publicadaEm ? new Intl.DateTimeFormat("pt-PT", { dateStyle: "long" }).format(new Date(published.publicadaEm)) : "data não disponível"}.</p><div className="mt-4 flex flex-wrap gap-2"><Button onClick={() => window.open("/loja/" + draft.slug, "_blank", "noopener,noreferrer")}><ExternalLink /> Ver vitrine pública</Button><AlertDialog><AlertDialogTrigger asChild><Button variant="outline" disabled={busy}>Despublicar</Button></AlertDialogTrigger><AlertDialogContent className="rounded-3xl"><AlertDialogHeader><AlertDialogTitle>Despublicar a vitrine?</AlertDialogTitle><AlertDialogDescription>A vitrine deixa de estar visível para os compradores. Pode voltar a publicá-la mais tarde.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel><AlertDialogAction onClick={() => void unpublishNow()} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Despublicar</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog></div></> : <><p className="mt-3 text-sm text-muted-foreground">A sua vitrine ainda não está visível para os compradores. Complete os campos obrigatórios para publicar.</p><Button className="mt-4 w-full" size="xl" disabled={busy || slugStatus === "used" || slugStatus === "invalid"} onClick={() => void publishNow()}>{busy ? "A publicar…" : "Publicar vitrine"}</Button></>}
+                {published ? <><p className="mt-3 text-sm text-muted-foreground">Publicada em {published.publicadaEm ? new Intl.DateTimeFormat("pt-PT", { dateStyle: "long" }).format(new Date(published.publicadaEm)) : "data não disponível"}.</p><div className="mt-4 flex flex-wrap gap-2"><Button onClick={() => window.open("/loja/" + draft.slug, "_blank", "noopener,noreferrer")}><ExternalLink /> Ver vitrine pública</Button><AlertDialog><AlertDialogTrigger asChild><Button variant="outline" disabled={busy}>Despublicar</Button></AlertDialogTrigger><AlertDialogContent className="rounded-3xl"><AlertDialogHeader><AlertDialogTitle>Despublicar a vitrine?</AlertDialogTitle><AlertDialogDescription>A vitrine deixa de estar visível para os compradores. Pode voltar a publicá-la mais tarde.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel><AlertDialogAction onClick={() => void unpublishNow()} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Despublicar</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog></div></> : <><p className="mt-3 text-sm text-muted-foreground">A sua vitrine ainda não está visível para os compradores. Complete os campos obrigatórios para publicar.</p><Button className="mt-4 w-full" size="xl" disabled={busy || slugStatus !== "available"} onClick={() => void publishNow()}>{busy ? "A publicar…" : "Publicar vitrine"}</Button></>}
               </section>
               {published && <div className="flex items-start gap-3 rounded-2xl bg-sage-soft p-4 text-sm text-sage-deep"><Check className="mt-0.5 size-5 shrink-0" /><div><b>A sua vitrine está online.</b><p className="mt-1 text-xs">O link já pode ser partilhado com os compradores.</p><button onClick={() => void copyLink()} className="mt-2 text-xs font-semibold underline">Copiar endereço público</button></div></div>}
             </div>
