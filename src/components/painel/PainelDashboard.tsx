@@ -61,7 +61,7 @@ export function PainelDashboard() {
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[.14em] text-sage-deep">{new Intl.DateTimeFormat("pt-PT", { weekday: "long", day: "numeric", month: "long" }).format(new Date())}</p>
-                <h1 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">Olá, {store.nomeComercial.split(/\s+/)[0] || "vendedor"}</h1>
+                <h1 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">Olá, {user?.nome.split(/\s+/)[0] || "vendedor"}</h1>
                 <p className="mt-2 text-sm text-muted-foreground">{snapshot?.published ? "A sua vitrine está online." : "A sua vitrine está quase pronta para ser publicada."}</p>
               </div>
               <span className={snapshot?.published ? "rounded-full bg-sage-soft px-3 py-1.5 text-xs font-semibold text-sage-deep" : "rounded-full bg-sand px-3 py-1.5 text-xs font-semibold text-foreground"}>
