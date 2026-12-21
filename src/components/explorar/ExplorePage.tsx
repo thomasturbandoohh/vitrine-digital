@@ -1,6 +1,6 @@
 import { useEffect,useMemo,useState } from "react";
-import { useNavigate,useParams } from "@tanstack/react-router";
-import { Search,SlidersHorizontal,X,MapPin,ArrowUpDown } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
+import { Search,SlidersHorizontal,X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet,SheetContent,SheetDescription,SheetHeader,SheetTitle,SheetTrigger } from "@/components/ui/sheet";
