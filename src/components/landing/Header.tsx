@@ -26,6 +26,7 @@ import { cn } from "@/lib/utils";
 
 import { Logo } from "./Logo";
 import { SectionLink } from "./primitives";
+import { CommandSearch } from "@/components/explorar/CommandSearch";
 import { RegionSelect, useRegionChange } from "./RegionSelect";
 
 function userInitials(name: string) {
@@ -137,7 +138,7 @@ export function Header() {
           ))}
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1 xl:ml-0">
+        <div className="ml-auto flex shrink-0 items-center gap-1 xl:ml-0">\n          <CommandSearch />
           <RegionSelect className="hidden lg:inline-flex" />
           {status === "authenticated" && user ? (
             <AccountMenu user={user} onSignOut={() => void handleSignOut()} />
