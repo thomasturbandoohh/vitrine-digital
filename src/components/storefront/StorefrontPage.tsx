@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import {
   ArrowUpRight,
@@ -23,6 +23,7 @@ import { useRegion } from "@/hooks/use-region";
 import { useAuth } from "@/lib/auth-context";
 import type { DemoStorefront, StoreAccent, StoreSectionId } from "@/lib/demo-store";
 import { PLATFORM_NAME } from "@/config/site";
+import { demoProducts, type DemoProduct } from "@/lib/demo-products";
 
 const accents: Record<StoreAccent, string> = {
   salvia: "oklch(0.53 0.045 146)",
@@ -125,85 +126,67 @@ function StoreProducts({
 }) {
   const { price } = useRegion();
   const catalog = stores.find((item) => item.slug === store.slug);
+  const [dynamicProducts, setDynamicProducts] = useState<DemoProduct[]>([]);
+  const [category, setCategory] = useState("");
+  useEffect(() => {
+    let active = true;
+    void demoProducts.listPublicProducts(store.id).then((items) => {
+      if (active) setDynamicProducts(items);
+    }).catch(() => {
+      if (active) setDynamicProducts([]);
+    });
+    return () => { active = false; };
+  }, [store.id]);
+  if (dynamicProducts.length) {
+    const categories = [...new Set(dynamicProducts.map((item) => item.categoriaLoja).filter(Boolean) as string[])];
+    const filtered = dynamicProducts.filter((item) => (!featured || item.destaque) && (!category || item.categoriaLoja === category));
+    return (
+      <div>
+        {!featured && categories.length > 0 && (
+          <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
+            <button onClick={() => setCategory("")} className={"shrink-0 rounded-full px-4 py-2 text-xs font-semibold " + (!category ? "text-white" : "bg-secondary text-foreground")} style={!category ? { backgroundColor: accent } : undefined}>Todos os produtos</button>
+            {categories.map((item) => <button key={item} onClick={() => setCategory(item)} className={"shrink-0 rounded-full px-4 py-2 text-xs font-semibold " + (category === item ? "text-white" : "bg-secondary text-foreground")} style={category === item ? { backgroundColor: accent } : undefined}>{item}</button>)}
+          </div>
+        )}
+        {filtered.length ? (
+          <div className={"grid gap-3 " + (store.aparencia.layoutProdutos === "lista" ? "grid-cols-1" : store.aparencia.layoutProdutos === "grelha-grande" ? "grid-cols-2" : "grid-cols-2 md:grid-cols-3")}>
+            {filtered.map((product) => (
+              <button key={product.id} type="button" onClick={() => toast("Página de produto", { description: "A página detalhada do produto chega na Fase 5." })} className={"group min-w-0 overflow-hidden border border-border bg-card text-left transition-all hover:-translate-y-0.5 hover:shadow-soft " + (store.aparencia.cantos === "suaves" ? "rounded-2xl" : "rounded-lg")}>
+                <div className="relative aspect-[4/5] overflow-hidden bg-secondary">
+                  <img src={product.imagens[0]} alt={product.nome} className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+                  {product.estado === "publicado" && product.stock !== "ilimitado" && product.stock <= 0 && <span className="absolute left-2 top-2 rounded-full bg-card px-2.5 py-1 text-[10px] font-semibold">Esgotado</span>}
+                  {product.precoAntigo && product.precoAntigo > product.preco && <span className="absolute right-2 top-2 rounded-full px-2.5 py-1 text-[10px] font-semibold text-white" style={{backgroundColor:accent}}>−{Math.round((1-product.preco/product.precoAntigo)*100)}%</span>}
+                </div>
+                <span className="block p-3">
+                  <span className="block truncate text-sm font-semibold">{product.nome}</span>
+                  <span className="mt-1 block text-sm font-semibold">{new Intl.NumberFormat("pt-PT",{style:"currency",currency:product.moeda}).format(product.preco)}</span>
+                  {product.precoAntigo && <span className="text-xs text-muted-foreground line-through">{new Intl.NumberFormat("pt-PT",{style:"currency",currency:product.moeda}).format(product.precoAntigo)}</span>}
+                </span>
+              </button>
+            ))}
+          </div>
+        ) : <p className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">Ainda não há produtos nesta categoria.</p>}
+      </div>
+    );
+  }
   const products = catalog?.products ?? [];
   if (!products.length) {
     return (
       <div className="rounded-2xl border border-dashed border-border bg-card/70 px-5 py-12 text-center">
-        <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-sage-soft text-sage-deep">
-          <Store className="size-5" />
-        </span>
-        <h3 className="mt-4 font-display text-lg font-semibold">
-          {owner
-            ? "Adicione os seus primeiros produtos"
-            : "Esta vitrine ainda não tem produtos publicados."}
-        </h3>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {owner
-            ? "A gestão de produtos estará disponível na Fase 4."
-            : "Os produtos desta loja vão aparecer aqui quando estiverem disponíveis."}
-        </p>
-        {owner && (
-          <a
-            href="/painel/produtos"
-            className="mt-4 inline-flex items-center gap-1 text-sm font-semibold"
-            style={{ color: accent }}
-          >
-            Ver produtos <ArrowUpRight className="size-4" />
-          </a>
-        )}
+        <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-sage-soft text-sage-deep"><Store className="size-5" /></span>
+        <h3 className="mt-4 font-display text-lg font-semibold">{owner ? "Adicione os seus primeiros produtos" : "Esta vitrine ainda não tem produtos publicados."}</h3>
+        <p className="mt-2 text-sm text-muted-foreground">{owner ? "Adicione produtos para os apresentar nesta vitrine." : "Os produtos desta loja vão aparecer aqui quando estiverem disponíveis."}</p>
+        {owner && <a href="/painel/produtos/novo" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold" style={{color:accent}}>Adicionar produto <ArrowUpRight className="size-4" /></a>}
       </div>
     );
   }
   const visibleProducts = featured ? products.slice(0, 3) : products;
   return (
-    <div
-      className={
-        "grid gap-3 " +
-        (store.aparencia.layoutProdutos === "lista"
-          ? "grid-cols-1"
-          : store.aparencia.layoutProdutos === "grelha-grande"
-            ? "grid-cols-2"
-            : "grid-cols-2 md:grid-cols-3")
-      }
-    >
+    <div className={"grid gap-3 " + (store.aparencia.layoutProdutos === "lista" ? "grid-cols-1" : store.aparencia.layoutProdutos === "grelha-grande" ? "grid-cols-2" : "grid-cols-2 md:grid-cols-3")}>
       {visibleProducts.map((product) => (
-        <button
-          key={product.id}
-          type="button"
-          onClick={() =>
-            toast("Página de produto", { description: "As páginas de produto chegam na Fase 4." })
-          }
-          className={
-            "group min-w-0 overflow-hidden border border-border bg-card text-left transition-all hover:-translate-y-0.5 hover:shadow-soft " +
-            (store.aparencia.cantos === "suaves" ? "rounded-2xl" : "rounded-lg") +
-            (store.aparencia.layoutProdutos === "lista" ? " flex items-center gap-4 p-3" : "")
-          }
-        >
-          <ProductImage
-            src={product.image}
-            alt={product.name}
-            className={
-              store.aparencia.layoutProdutos === "lista"
-                ? "size-24 shrink-0 rounded-xl"
-                : "aspect-square"
-            }
-          />
-          <span
-            className={
-              store.aparencia.layoutProdutos === "lista" ? "min-w-0 flex-1 py-1 pr-2" : "block p-3"
-            }
-          >
-            <span className="block truncate text-sm font-semibold">{product.name}</span>
-            <span className="mt-1 block text-sm text-muted-foreground">{price(product.price)}</span>
-            {!featured && (
-              <span
-                className="mt-2 inline-flex items-center gap-1 text-xs font-semibold"
-                style={{ color: accent }}
-              >
-                Ver produto <ArrowUpRight className="size-3" />
-              </span>
-            )}
-          </span>
+        <button key={product.id} type="button" onClick={() => toast("Página de produto", {description:"A página detalhada do produto chega na Fase 5."})} className={"group min-w-0 overflow-hidden border border-border bg-card text-left transition-all hover:-translate-y-0.5 hover:shadow-soft " + (store.aparencia.cantos === "suaves" ? "rounded-2xl" : "rounded-lg")}>
+          <ProductImage src={product.image} alt={product.name} className="aspect-[4/5]" />
+          <span className="block p-3"><span className="block truncate text-sm font-semibold">{product.name}</span><span className="mt-1 block text-sm text-muted-foreground">{price(product.price)}</span></span>
         </button>
       ))}
     </div>
