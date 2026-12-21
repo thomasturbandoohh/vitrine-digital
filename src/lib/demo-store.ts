@@ -18,8 +18,8 @@ export type DemoStorefront = {
   categoria: string;
   descricaoCurta: string;
   sobre: string;
-  logo?: string;
-  capa?: string;
+  logo?: string | undefined;
+  capa?: string | undefined;
   capaPosicao: number;
   aparencia: {
     corDestaque: StoreAccent;
@@ -212,6 +212,25 @@ function sampleStore(slug: string): DemoStorefront | null {
 }
 
 export const demoStore = {
+  async syncProfile(user: DemoUser): Promise<void> {
+    await wait();
+    if (user.tipo !== "vendedor") return;
+    const existing = readSnapshot(user.id);
+    if (!existing) return;
+    const apply = (current: DemoStorefront): DemoStorefront => ({
+      ...current,
+      nomeComercial: user.negocio?.nomeComercial ?? current.nomeComercial,
+      categoria: user.negocio?.categoria ?? current.categoria,
+      descricaoCurta: user.negocio?.descricao ?? current.descricaoCurta,
+      slug: user.negocio?.slug || current.slug,
+      atualizadaEm: new Date().toISOString(),
+    });
+    writeSnapshot(user.id, {
+      draft: apply(existing.draft),
+      published: existing.published ? apply(existing.published) : null,
+    });
+  },
+
   async getMyStore(): Promise<StoreSnapshot> {
     await wait();
     const user = await currentUser();
