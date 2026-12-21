@@ -126,15 +126,10 @@ export function Header() {
           aria-label="Navegação principal"
           className="mx-auto hidden items-center gap-0.5 xl:flex"
         >
-          {navLinks.map((link) => (
-            <SectionLink
-              key={link.id}
-              to={link.id}
-              current={active === link.id}
-              className="rounded-full px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground aria-[current=true]:bg-foreground/6 aria-[current=true]:text-foreground"
-            >
-              {link.label}
-            </SectionLink>
+          {navLinks.map((link) => link.id === "vitrines" ? (
+            <a key={link.id} href="/explorar" className="rounded-full px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground">{link.label}</a>
+          ) : (
+            <SectionLink key={link.id} to={link.id} current={active === link.id} className="rounded-full px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground aria-[current=true]:bg-foreground/6 aria-[current=true]:text-foreground">{link.label}</SectionLink>
           ))}
         </nav>
 
@@ -176,16 +171,10 @@ export function Header() {
               <SheetDescription className="sr-only">Menu de navegação</SheetDescription>
 
               <nav aria-label="Navegação" className="mt-8 flex flex-col">
-                {navLinks.map((link) => (
-                  <SectionLink
-                    key={link.id}
-                    to={link.id}
-                    onNavigate={() => setMenuOpen(false)}
-                    className="flex items-center justify-between border-b border-border py-4 font-display text-lg font-semibold"
-                  >
-                    {link.label}
-                    <ArrowRight className="size-4 text-muted-foreground" />
-                  </SectionLink>
+                {navLinks.map((link) => link.id === "vitrines" ? (
+                  <a key={link.id} href="/explorar" onClick={() => setMenuOpen(false)} className="flex items-center justify-between border-b border-border py-4 font-display text-lg font-semibold">{link.label}<ArrowRight className="size-4 text-muted-foreground"/></a>
+                ) : (
+                  <SectionLink key={link.id} to={link.id} onNavigate={() => setMenuOpen(false)} className="flex items-center justify-between border-b border-border py-4 font-display text-lg font-semibold">{link.label}<ArrowRight className="size-4 text-muted-foreground"/></SectionLink>
                 ))}
               </nav>
 
