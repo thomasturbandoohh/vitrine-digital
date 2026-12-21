@@ -82,6 +82,8 @@ export function PainelDashboard() {
   const completed = items.filter((item) => item.done).length;
   const percent = items.length ? Math.round((completed / items.length) * 100) : 0;
   const copyLink = async () => {
+    if (!store) return;
+    const link = window.location.origin + "/loja/" + store.slug;
     try {
       await navigator.clipboard.writeText(link);
       setCopied(true);
