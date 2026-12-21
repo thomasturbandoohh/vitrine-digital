@@ -189,10 +189,10 @@ export function PainelLayout({
         </a>
         <div className="mb-6 flex items-center gap-3 rounded-2xl border border-border bg-card p-3">
           <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-sage-soft text-sm font-semibold text-sage-deep">
-            {user.avatar ? (
-              <img src={user.avatar} alt="" className="size-full object-cover" />
+            {storeSnapshot?.draft.logo ? (
+              <img src={storeSnapshot.draft.logo} alt="" className="size-full object-cover" />
             ) : (
-              userInitials(user.negocio?.nomeComercial || user.nome)
+              userInitials(storeSnapshot?.draft.nomeComercial || user.negocio?.nomeComercial || user.nome)
             )}
           </span>
           <span className="min-w-0 flex-1">
