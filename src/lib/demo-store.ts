@@ -225,9 +225,10 @@ export const demoStore = {
       slug: user.negocio?.slug || current.slug,
       atualizadaEm: new Date().toISOString(),
     });
+    // A alteração do perfil alimenta o rascunho; a versão pública só muda ao publicar.
     writeSnapshot(user.id, {
       draft: apply(existing.draft),
-      published: existing.published ? apply(existing.published) : null,
+      published: existing.published,
     });
   },
 
@@ -319,16 +320,21 @@ export const demoStore = {
     await wait();
     const local = localStorageSafe();
     if (local) {
+      let hasLocalSnapshotForSlug = false;
       for (let index = 0; index < local.length; index += 1) {
         const key = local.key(index);
         if (!key || !key.startsWith(PREFIX)) continue;
         try {
           const snapshot = JSON.parse(local.getItem(key) || "null") as StoreSnapshot | null;
-          if (snapshot?.published?.slug === slug) return snapshot.published;
+          if (!snapshot) continue;
+          if (snapshot.published?.slug === slug) return snapshot.published;
+          if (snapshot.draft.slug === slug) hasLocalSnapshotForSlug = true;
         } catch {
           // Ignora registos locais inválidos.
         }
       }
+      // Uma vitrine que existe localmente mas está em rascunho nunca cai no fallback público.
+      if (hasLocalSnapshotForSlug) return null;
     }
     if (slug === "atelier-mwana") {
       const demoUser: DemoUser = {
