@@ -57,7 +57,7 @@ function seedProducts(storeId: string, region: "AO" | "PT" | "BR"): DemoProduct[
   return sample.map((p, index) => ({
     id: "seed-" + p.id, storeId, nome: p.name,
     descricao: "Peça seleccionada do Atelier Mwana, apresentada em pequenas séries.",
-    imagens: [p.image], preco: Math.round(p.price * (region === "AO" ? 950 : region === "BR" ? 5.4 : 1)),
+    imagens: [p.image], preco: p.price,
     moeda: currency, categoriaLoja: index === 0 ? "Novidades" : "Acessórios",
     variantes: index === 0 ? [{ nome: "Tamanho", valores: ["S", "M", "L"] }] : [],
     stock: index === 2 ? 3 : "ilimitado", destaque: index === 0,
@@ -134,9 +134,17 @@ export const demoProducts = {
     write(CATEGORY_PREFIX + user.id, clean);
   },
   async listPublicProducts(storeId: string): Promise<DemoProduct[]> {
-    await wait(); const { products, store } = await loadAll();
-    if (store.id !== storeId) return [];
-    return products.filter((p) => p.estado === "publicado").sort((a,b) => a.ordem-b.ordem);
+    await wait(); const local = safeStorage();
+    if (!local) return [];
+    for (let index = 0; index < local.length; index += 1) {
+      const key = local.key(index);
+      if (!key?.startsWith(PREFIX)) continue;
+      const products = read<DemoProduct[]>(key, []);
+      const match = products.filter((p) => p.storeId === storeId && p.estado === "publicado");
+      if (match.length) return match.sort((a,b) => a.ordem-b.ordem);
+    }
+    if (storeId === "store-demo-seller") return seedProducts(storeId, "AO");
+    return [];
   },
   getStockState: stockState,
   limit: LIMIT,
