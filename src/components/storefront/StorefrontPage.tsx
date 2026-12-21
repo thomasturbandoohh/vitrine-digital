@@ -151,7 +151,7 @@ function StoreProducts({
         {filtered.length ? (
           <div className={"grid gap-3 " + (store.aparencia.layoutProdutos === "lista" ? "grid-cols-1" : store.aparencia.layoutProdutos === "grelha-grande" ? "grid-cols-2" : "grid-cols-2 md:grid-cols-3")}>
             {filtered.map((product) => (
-              <button key={product.id} type="button" onClick={() => toast("Página de produto", { description: "A página detalhada do produto chega na Fase 5." })} className={"group min-w-0 overflow-hidden border border-border bg-card text-left transition-all hover:-translate-y-0.5 hover:shadow-soft " + (store.aparencia.cantos === "suaves" ? "rounded-2xl" : "rounded-lg")}>
+              <button key={product.id} type="button" onClick={() => window.location.assign("/loja/" + store.slug + "/p/" + product.id)} className={"group min-w-0 overflow-hidden border border-border bg-card text-left transition-all hover:-translate-y-0.5 hover:shadow-soft " + (store.aparencia.cantos === "suaves" ? "rounded-2xl" : "rounded-lg")}>
                 <div className="relative aspect-[4/5] overflow-hidden bg-secondary">
                   <img src={product.imagens[0]} alt={product.nome} className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
                   {product.estado === "publicado" && product.stock !== "ilimitado" && product.stock <= 0 && <span className="absolute left-2 top-2 rounded-full bg-card px-2.5 py-1 text-[10px] font-semibold">Esgotado</span>}
@@ -184,7 +184,7 @@ function StoreProducts({
   return (
     <div className={"grid gap-3 " + (store.aparencia.layoutProdutos === "lista" ? "grid-cols-1" : store.aparencia.layoutProdutos === "grelha-grande" ? "grid-cols-2" : "grid-cols-2 md:grid-cols-3")}>
       {visibleProducts.map((product) => (
-        <button key={product.id} type="button" onClick={() => toast("Página de produto", {description:"A página detalhada do produto chega na Fase 5."})} className={"group min-w-0 overflow-hidden border border-border bg-card text-left transition-all hover:-translate-y-0.5 hover:shadow-soft " + (store.aparencia.cantos === "suaves" ? "rounded-2xl" : "rounded-lg")}>
+        <button key={product.id} type="button" onClick={() => window.location.assign("/loja/" + store.slug + "/p/sample-" + product.id)} className={"group min-w-0 overflow-hidden border border-border bg-card text-left transition-all hover:-translate-y-0.5 hover:shadow-soft " + (store.aparencia.cantos === "suaves" ? "rounded-2xl" : "rounded-lg")}>
           <ProductImage src={product.image} alt={product.name} className="aspect-[4/5]" />
           <span className="block p-3"><span className="block truncate text-sm font-semibold">{product.name}</span><span className="mt-1 block text-sm text-muted-foreground">{price(product.price)}</span></span>
         </button>
