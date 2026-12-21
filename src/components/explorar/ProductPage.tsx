@@ -1,6 +1,6 @@
 import {useEffect,useState} from "react";
 import {Link} from "@tanstack/react-router";
-import {ArrowLeft,ArrowRight,ChevronRight,Share2,Store,Truck,Clock3,ZoomIn} from "lucide-react";
+import {ArrowLeft,ArrowRight,ChevronRight,Share2,ZoomIn} from "lucide-react";
 import {toast} from "sonner";
 import {Button} from "@/components/ui/button";
 import {Dialog,DialogContent} from "@/components/ui/dialog";
