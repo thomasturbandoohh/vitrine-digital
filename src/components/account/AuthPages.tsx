@@ -817,7 +817,7 @@ function VerifyPage() {
       setVerified(true);
       window.setTimeout(() => {
         toast("E-mail confirmado.");
-        window.location.assign("/onboarding");
+        window.location.assign(localStorage.getItem("demo:favorites:pending") ? "/conta/favoritos" : "/onboarding");
       }, 800);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Código inválido.");
