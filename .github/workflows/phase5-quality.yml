@@ -19,7 +19,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - name: Install dependencies
         run: bun install --frozen-lockfile
-      - name: Format Phase 5 files
+      - name: Format and validate Phase 5 files
         run: |
           bunx prettier --write \
             src/lib/demo-catalog.ts src/lib/demo-favorites.ts \
