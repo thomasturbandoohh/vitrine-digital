@@ -18,6 +18,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/landing/Logo";
 import { ProductImage, StoreAvatar } from "@/components/landing/primitives";
+import { CommandSearch } from "@/components/explorar/CommandSearch";
+import { FavoriteButton } from "@/components/explorar/FavoriteButton";
 import { stores } from "@/data/catalog";
 import { useRegion } from "@/hooks/use-region";
 import { useAuth } from "@/lib/auth-context";
@@ -466,12 +468,12 @@ export function StorefrontPage({
               <Logo />
             </a>
             <a
-              href="/#vitrines"
+              href="/explorar"
               className="hidden text-sm text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
             >
               Explorar vitrines
             </a>
-            <div className="ml-auto">
+            <div className="ml-auto flex items-center gap-2">\n              <CommandSearch />\n              <FavoriteButton id={store.id} type="store" />
               {user ? (
                 <a
                   href={user.tipo === "vendedor" ? "/painel" : "/conta"}
