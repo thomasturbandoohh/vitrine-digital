@@ -192,7 +192,9 @@ export function PainelLayout({
             {storeSnapshot?.draft.logo ? (
               <img src={storeSnapshot.draft.logo} alt="" className="size-full object-cover" />
             ) : (
-              userInitials(storeSnapshot?.draft.nomeComercial || user.negocio?.nomeComercial || user.nome)
+              userInitials(
+                storeSnapshot?.draft.nomeComercial || user.negocio?.nomeComercial || user.nome,
+              )
             )}
           </span>
           <span className="min-w-0 flex-1">

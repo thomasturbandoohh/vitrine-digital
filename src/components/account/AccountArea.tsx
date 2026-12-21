@@ -528,7 +528,9 @@ function ProfilePage() {
     try {
       if (user.tipo === "vendedor") {
         if (!/^[a-z0-9-]{3,40}$/.test(slug)) {
-          throw new Error("O link deve ter 3 a 40 caracteres, com letras minúsculas, números e hífenes.");
+          throw new Error(
+            "O link deve ter 3 a 40 caracteres, com letras minúsculas, números e hífenes.",
+          );
         }
         const availability = await demoStore.checkSlugAvailability(slug);
         if (!availability.available) {

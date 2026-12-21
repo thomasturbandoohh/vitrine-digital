@@ -603,7 +603,9 @@ export function StoreEditor() {
               <p className="text-sm font-semibold">Antes de publicar, complete estes campos:</p>
               <ul className="mt-2 space-y-1">
                 {publishMissing.map((field) => (
-                  <li key={field} className="text-sm text-muted-foreground">• {field}</li>
+                  <li key={field} className="text-sm text-muted-foreground">
+                    • {field}
+                  </li>
                 ))}
               </ul>
               <button
@@ -1097,7 +1099,10 @@ export function StoreEditor() {
                       key={section.id}
                       className="flex items-center gap-2 rounded-2xl border border-border bg-card p-3"
                     >
-                      <GripVertical className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                      <GripVertical
+                        className="size-4 shrink-0 text-muted-foreground"
+                        aria-hidden="true"
+                      />
                       <span className="flex size-8 items-center justify-center rounded-lg bg-secondary">
                         <SectionIcon className="size-4" aria-hidden="true" />
                       </span>
@@ -1105,46 +1110,46 @@ export function StoreEditor() {
                         {sectionNames[section.id]}
                       </span>
                       <div className="flex gap-1">
-                      <Button
-                        type="button"
-                        size="icon-sm"
-                        variant="ghost"
-                        aria-label={"Subir " + sectionNames[section.id]}
-                        disabled={index === 0}
-                        onClick={() => {
-                          const next = [...draft.seccoes];
-                          [next[index - 1], next[index]] = [next[index]!, next[index - 1]!];
-                          update({ seccoes: next });
-                        }}
-                      >
-                        <ArrowUp />
-                      </Button>
-                      <Button
-                        type="button"
-                        size="icon-sm"
-                        variant="ghost"
-                        aria-label={"Descer " + sectionNames[section.id]}
-                        disabled={index === draft.seccoes.length - 1}
-                        onClick={() => {
-                          const next = [...draft.seccoes];
-                          [next[index + 1], next[index]] = [next[index]!, next[index + 1]!];
-                          update({ seccoes: next });
-                        }}
-                      >
-                        <ArrowDown />
-                      </Button>
-                    </div>
-                    <Switch
-                      checked={section.visivel}
-                      onCheckedChange={(checked) =>
-                        update({
-                          seccoes: draft.seccoes.map((item) =>
-                            item.id === section.id ? { ...item, visivel: checked } : item,
-                          ),
-                        })
-                      }
-                      aria-label={"Mostrar " + sectionNames[section.id]}
-                    />
+                        <Button
+                          type="button"
+                          size="icon-sm"
+                          variant="ghost"
+                          aria-label={"Subir " + sectionNames[section.id]}
+                          disabled={index === 0}
+                          onClick={() => {
+                            const next = [...draft.seccoes];
+                            [next[index - 1], next[index]] = [next[index]!, next[index - 1]!];
+                            update({ seccoes: next });
+                          }}
+                        >
+                          <ArrowUp />
+                        </Button>
+                        <Button
+                          type="button"
+                          size="icon-sm"
+                          variant="ghost"
+                          aria-label={"Descer " + sectionNames[section.id]}
+                          disabled={index === draft.seccoes.length - 1}
+                          onClick={() => {
+                            const next = [...draft.seccoes];
+                            [next[index + 1], next[index]] = [next[index]!, next[index + 1]!];
+                            update({ seccoes: next });
+                          }}
+                        >
+                          <ArrowDown />
+                        </Button>
+                      </div>
+                      <Switch
+                        checked={section.visivel}
+                        onCheckedChange={(checked) =>
+                          update({
+                            seccoes: draft.seccoes.map((item) =>
+                              item.id === section.id ? { ...item, visivel: checked } : item,
+                            ),
+                          })
+                        }
+                        aria-label={"Mostrar " + sectionNames[section.id]}
+                      />
                     </div>
                   );
                 })}
