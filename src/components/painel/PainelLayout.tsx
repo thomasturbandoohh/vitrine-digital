@@ -58,7 +58,7 @@ export function PainelLayout({ currentPage, children }: { currentPage: PanelPage
   const { user, status, signOut } = useAuth();
   const { snapshot: storeSnapshot } = useMyStore();
   const [moreOpen, setMoreOpen] = useState(false);
-  const slug = user?.negocio?.slug || "atelier-mwana";
+  const slug = storeSnapshot?.draft.slug || user?.negocio?.slug || "atelier-mwana";
 
   useEffect(() => {
     if (status === "guest") window.location.replace("/entrar");
@@ -106,7 +106,7 @@ export function PainelLayout({ currentPage, children }: { currentPage: PanelPage
             {user.avatar ? <img src={user.avatar} alt="" className="size-full object-cover" /> : userInitials(user.negocio?.nomeComercial || user.nome)}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold">{user.negocio?.nomeComercial || "A minha loja"}</span>
+            <span className="block truncate text-sm font-semibold">{storeSnapshot?.draft.nomeComercial || user.negocio?.nomeComercial || "A minha loja"}</span>
             <span className={cn("mt-1 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold", storeSnapshot?.published ? "bg-sage-soft text-sage-deep" : "bg-sand text-foreground")}>
               <span className={cn("size-1.5 rounded-full", storeSnapshot?.published ? "bg-sage" : "bg-sand-deep")} />
               {storeSnapshot?.published ? "Publicada" : "Rascunho"}
