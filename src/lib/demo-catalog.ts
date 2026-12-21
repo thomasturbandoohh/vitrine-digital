@@ -143,7 +143,8 @@ export const demoCatalog = {
   },
   async getProductPage(slug:string,productId:string):Promise<{store:CatalogStore;product:CatalogProduct}|null>{
     const stores=await allStores();const store=stores.find(s=>s.slug===slug);if(!store)return null;
-    const product=store.products.find(p=>p.id===productId || p.id==="sample-"+productId);return product?{store,product}:null;
+    const normalizedId = productId.startsWith("seed-") ? "sample-" + productId.slice(5) : productId;
+    const product=store.products.find(p=>p.id===normalizedId || p.id===productId || p.id==="sample-"+productId);return product?{store,product}:null;
   },
   async getRelatedProducts(id:string):Promise<CatalogProduct[]>{const stores=await allStores();const all=stores.flatMap(s=>s.products);const current=all.find(p=>p.id===id);return all.filter(p=>p.id!==id&&p.storeId===current?.storeId).slice(0,8);},
   async listCategories():Promise<string[]>{return ["Moda","Tecnologia","Beleza","Alimentação","Acessórios","Casa e decoração"];},
