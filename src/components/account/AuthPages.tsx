@@ -791,6 +791,7 @@ function SignUpPage() {
 }
 
 function VerifyPage() {
+  const { refreshSession } = useAuth();
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -814,6 +815,7 @@ function VerifyPage() {
     setError("");
     try {
       await demoAuth.verifyCode(email, code);
+      await refreshSession();
       setVerified(true);
       window.setTimeout(() => {
         toast("E-mail confirmado.");
