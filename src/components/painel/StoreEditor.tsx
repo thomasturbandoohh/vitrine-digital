@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import {
   ArrowDown, ArrowUp, Check, ExternalLink, ImagePlus, Laptop, Link2,
   Monitor, Smartphone, Store, Trash2, X,
@@ -65,7 +66,7 @@ const sectionIcons: Record<StoreSectionId, string> = {
 function SectionTitle({ eyebrow, title, description }: { eyebrow: string; title: string; description: string }) {
   return <div className="mb-6"><p className="text-xs font-semibold uppercase tracking-[.14em] text-sage-deep">{eyebrow}</p><h2 className="mt-2 font-display text-2xl font-bold">{title}</h2><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p></div>;
 }
-function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
+function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return <div className="space-y-2"><Label className="text-sm font-semibold">{label}</Label>{children}{hint && <p className="text-xs text-muted-foreground">{hint}</p>}</div>;
 }
 function ChoiceTile({ label, selected, onClick, children }: { label: string; selected: boolean; onClick: () => void; children: React.ReactNode }) {
