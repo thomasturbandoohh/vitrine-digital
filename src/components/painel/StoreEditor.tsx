@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowDown, ArrowUp, Check, ChevronDown, ExternalLink, ImagePlus, Laptop, Link2,
-  Monitor, Smartphone, Store, Trash2, Upload, X,
+  ArrowDown, ArrowUp, Check, ExternalLink, ImagePlus, Laptop, Link2,
+  Monitor, Smartphone, Store, Trash2, X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,14 @@ import { PainelLayout } from "@/components/painel/PainelLayout";
 import { useRegion } from "@/hooks/use-region";
 import { cn } from "@/lib/utils";
 
+type StorePatch = Partial<Omit<DemoStorefront, "aparencia" | "informacoes" | "seccoes">> & {
+  aparencia?: Partial<DemoStorefront["aparencia"]>;
+  informacoes?: Partial<Omit<DemoStorefront["informacoes"], "horario" | "redes">> & {
+    horario?: Partial<DemoStorefront["informacoes"]["horario"]>;
+    redes?: Partial<DemoStorefront["informacoes"]["redes"]>;
+  };
+  seccoes?: DemoStorefront["seccoes"];
+};
 type EditorTab = "identidade" | "aparencia" | "informacoes" | "seccoes" | "publicacao";
 const tabs: Array<{ id: EditorTab; label: string }> = [
   { id: "identidade", label: "Identidade" },
@@ -128,7 +136,7 @@ function comparable(value: DemoStorefront): string {
 }
 
 export function StoreEditor() {
-  const { snapshot, draft: loadedDraft, published, loading, error, saveDraft, publish, unpublish, discard } = useMyStore();
+  const { draft: loadedDraft, published, loading, error, saveDraft, publish, unpublish, discard } = useMyStore();
   const { region } = useRegion();
   const [draft, setDraft] = useState<DemoStorefront | null>(null);
   const [activeTab, setActiveTab] = useState<EditorTab>(() => {
@@ -149,7 +157,7 @@ export function StoreEditor() {
     if (loadedDraft && !draft) setDraft(loadedDraft);
   }, [loadedDraft, draft]);
 
-  const update = (patch: Partial<DemoStorefront>) => {
+  const update = (patch: StorePatch) => {
     revision.current += 1;
     setDraft((current) => current ? {
       ...current,
@@ -216,7 +224,7 @@ export function StoreEditor() {
     }
     setBusy(true);
     try {
-      const saved = await demoStore.saveDraft(draft);
+      await demoStore.saveDraft(draft);
       const result = await publish();
       setDraft(result.draft);
       setDirty(false);
