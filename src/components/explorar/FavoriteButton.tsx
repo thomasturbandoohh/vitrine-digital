@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/lib/auth-context";
 import { demoFavorites } from "@/lib/demo-favorites";
-export function FavoriteButton({id,type,className="",onChange}:{id:string;type:"store"|"product";className?:string;onChange?:(saved:boolean)=>void}){
+export function FavoriteButton({id,type,className="",onChange}:{id:string;type:"store"|"product";className?:string;onChange?:((saved:boolean)=>void) | undefined}){
  const {user,status}=useAuth();const [saved,setSaved]=useState(false);const [open,setOpen]=useState(false);
  useEffect(()=>{let active=true;if(status==="authenticated")void demoFavorites.isFavorite(id,type).then(v=>{if(active)setSaved(v)}).catch(()=>{});else setSaved(false);return()=>{active=false}},[id,type,status,user?.id]);
  const toggle=async()=>{if(status!=="authenticated"){demoFavorites.savePending({id,type});setOpen(true);return;}try{const next=type==="store"?await demoFavorites.toggleFavoriteStore(id):await demoFavorites.toggleFavoriteProduct(id);setSaved(next);onChange?.(next);if(!onChange)toast(next?"Adicionado aos favoritos":"Removido dos favoritos",{description:next?"Pode encontrar este item na sua área de favoritos.":undefined});}catch{toast.error("Não foi possível actualizar os favoritos.");}};
