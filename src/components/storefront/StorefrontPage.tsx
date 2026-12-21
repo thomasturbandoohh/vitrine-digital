@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import {
   ArrowUpRight, Facebook, Globe, Heart, Instagram, MapPin, MessageCircle,
   Music2, Share2, Store, Clock3, Truck,
@@ -12,7 +12,7 @@ import { stores } from "@/data/catalog";
 import { useRegion } from "@/hooks/use-region";
 import { useAuth } from "@/lib/auth-context";
 import type { DemoStorefront, StoreAccent, StoreSectionId } from "@/lib/demo-store";
-import { PLATFORM_NAME, site } from "@/config/site";
+import { PLATFORM_NAME } from "@/config/site";
 
 const accents: Record<StoreAccent, string> = {
   salvia: "oklch(0.53 0.045 146)",
@@ -225,7 +225,7 @@ export function StorefrontPage({
   const visibleSections = store.seccoes.filter((section) => section.visivel);
 
   return (
-    <div className="min-h-[680px] overflow-hidden bg-background text-foreground" style={{ backgroundColor: pageBackground, "--store-accent": accent } as React.CSSProperties}>
+    <div className="min-h-[680px] overflow-hidden bg-background text-foreground" style={{ backgroundColor: pageBackground, "--store-accent": accent } as CSSProperties}>
       {!preview && (
         <div className="sticky top-0 z-30 px-3 pt-3 sm:px-6">
           <div className="glass mx-auto flex h-14 max-w-6xl items-center gap-4 rounded-full px-4 sm:px-6">
