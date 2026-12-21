@@ -1,0 +1,42 @@
+name: Phase 4 quality checks
+
+on:
+  push:
+    branches:
+      - fase-4-gestao-produtos
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Format Phase 4 files
+        run: |
+          bunx prettier --write \
+            src/lib/demo-products.ts \
+            src/components/produtos/ProductManager.tsx \
+            src/components/storefront/StorefrontPage.tsx \
+            src/components/painel/PainelDashboard.tsx \
+            src/components/painel/PainelLayout.tsx \
+            src/routes/painel.produtos.tsx \
+            src/routes/painel.produtos.novo.tsx \
+            'src/routes/painel.produtos.$id.tsx' \
+            src/routes/painel.produtos.categorias.tsx \
+            src/routeTree.gen.ts
+      - name: Lint
+        run: bunx eslint src/lib/demo-products.ts src/components/produtos/ProductManager.tsx src/components/storefront/StorefrontPage.tsx src/components/painel/PainelDashboard.tsx src/components/painel/PainelLayout.tsx src/routes/painel.produtos.tsx src/routes/painel.produtos.novo.tsx 'src/routes/painel.produtos.$id.tsx' src/routes/painel.produtos.categorias.tsx
+      - name: Type check
+        run: bunx tsc --noEmit
+      - name: Production build
+        run: bun run build
