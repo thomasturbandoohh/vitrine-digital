@@ -71,7 +71,7 @@ function fromSeller(store: DemoStorefront, products: DemoProduct[], country: str
     createdAt:store.publicadaEm || store.atualizadaEm,
     products:products.map(p=>({id:p.id,storeId:store.id,storeSlug:store.slug,storeName:store.nomeComercial,name:p.nome,
       description:p.descricao,image:p.imagens[0] || "",images:p.imagens,price:p.preco,...(p.precoAntigo!==undefined?{oldPrice:p.precoAntigo}:{}),
-      currency:p.moeda,category:p.categoriaLoja || store.categoria,stock:p.stock,variants:p.variantes,
+      currency:p.moeda,category:p.categoriaLoja || store.categoria,stock:p.stock,variants:p.variantes.map((variant)=>({name:variant.nome,values:variant.valores})),
       discount:Boolean(p.precoAntigo && p.precoAntigo>p.preco),createdAt:p.criadoEm,
       deliveries:store.informacoes.entregas.map(d=>d==="entrega-local"?"Entrega local":d==="levantamento"?"Levantamento":"Envio nacional"),source:"seller"})),source:"seller"};
 }
