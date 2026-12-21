@@ -27,7 +27,8 @@ export function Showcase() {
     return () => window.removeEventListener("landing:select-store", onSelect);
   }, []);
 
-  const step = (delta: number) => setIndex((value) => (value + delta + stores.length) % stores.length);
+  const step = (delta: number) =>
+    setIndex((value) => (value + delta + stores.length) % stores.length);
 
   return (
     <section id="vitrines" className="py-20 sm:py-28">
@@ -42,10 +43,20 @@ export function Showcase() {
             <span className="text-sm tabular-nums text-muted-foreground">
               {index + 1} / {stores.length}
             </span>
-            <Button variant="outline" size="icon-lg" aria-label="Vitrine anterior" onClick={() => step(-1)}>
+            <Button
+              variant="outline"
+              size="icon-lg"
+              aria-label="Vitrine anterior"
+              onClick={() => step(-1)}
+            >
               <ArrowLeft />
             </Button>
-            <Button variant="outline" size="icon-lg" aria-label="Vitrine seguinte" onClick={() => step(1)}>
+            <Button
+              variant="outline"
+              size="icon-lg"
+              aria-label="Vitrine seguinte"
+              onClick={() => step(1)}
+            >
               <ArrowRight />
             </Button>
           </Reveal>
@@ -69,9 +80,15 @@ export function Showcase() {
                         : "border-transparent hover:bg-card/70",
                     )}
                   >
-                    <StoreAvatar initials={item.initials} tone={item.tone} className="size-9 lg:size-11" />
+                    <StoreAvatar
+                      initials={item.initials}
+                      tone={item.tone}
+                      className="size-9 lg:size-11"
+                    />
                     <span className="min-w-0 lg:flex-1">
-                      <span className="block truncate text-sm font-semibold lg:text-[15px]">{item.name}</span>
+                      <span className="block truncate text-sm font-semibold lg:text-[15px]">
+                        {item.name}
+                      </span>
                       <span className="hidden truncate text-sm text-muted-foreground lg:block">
                         {item.category}
                       </span>
@@ -79,7 +96,9 @@ export function Showcase() {
                     <ArrowRight
                       className={cn(
                         "hidden size-4 shrink-0 transition-all duration-300 lg:block",
-                        selected ? "text-sage" : "-translate-x-1 text-muted-foreground opacity-0 group-hover:translate-x-0 group-hover:opacity-100",
+                        selected
+                          ? "text-sage"
+                          : "-translate-x-1 text-muted-foreground opacity-0 group-hover:translate-x-0 group-hover:opacity-100",
                       )}
                     />
                   </button>

@@ -48,15 +48,28 @@ export type SlugCheck = { available: boolean; suggestions: string[] };
 
 const PREFIX = "demo:store:";
 const DAYS: WeekDay[] = ["segunda", "terca", "quarta", "quinta", "sexta", "sabado", "domingo"];
-const CATEGORIES = ["Moda", "Tecnologia", "Beleza", "Alimentação", "Acessórios", "Casa e decoração"];
+const CATEGORIES = [
+  "Moda",
+  "Tecnologia",
+  "Beleza",
+  "Alimentação",
+  "Acessórios",
+  "Casa e decoração",
+];
 const RESERVED = stores.map((item) => item.slug);
 
 function wait(): Promise<void> {
-  return new Promise((resolve) => window.setTimeout(resolve, 400 + Math.floor(Math.random() * 401)));
+  return new Promise((resolve) =>
+    window.setTimeout(resolve, 400 + Math.floor(Math.random() * 401)),
+  );
 }
 function localStorageSafe(): Storage | null {
   if (typeof window === "undefined") return null;
-  try { return window.localStorage; } catch { return null; }
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
 }
 function readSnapshot(ownerId: string): StoreSnapshot | null {
   try {
@@ -70,7 +83,9 @@ function writeSnapshot(ownerId: string, snapshot: StoreSnapshot): void {
   try {
     localStorageSafe()?.setItem(PREFIX + ownerId, JSON.stringify(snapshot));
   } catch {
-    throw new Error("Imagem demasiado grande para o modo demonstração. Tente uma imagem mais leve.");
+    throw new Error(
+      "Imagem demasiado grande para o modo demonstração. Tente uma imagem mais leve.",
+    );
   }
 }
 function emptyHours(): Record<WeekDay, DayHours> {
@@ -85,18 +100,26 @@ function emptyHours(): Record<WeekDay, DayHours> {
   };
 }
 function slugify(value: string): string {
-  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 40);
 }
 function demoLogo(): string {
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" rx="52" fill="#20211e"/><path d="M54 111 70 68h116l16 43M54 111c0 15 27 15 27 0 0 15 27 15 27 0 0 15 27 15 27 0 0 15 27 15 27 0" fill="none" stroke="#f7f6f1" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 133v56h120v-56" fill="none" stroke="#f7f6f1" stroke-width="9" stroke-linecap="round"/><circle cx="128" cy="164" r="13" fill="#9eaa94"/></svg>';
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" rx="52" fill="#20211e"/><path d="M54 111 70 68h116l16 43M54 111c0 15 27 15 27 0 0 15 27 15 27 0 0 15 27 15 27 0 0 15 27 15 27 0" fill="none" stroke="#f7f6f1" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 133v56h120v-56" fill="none" stroke="#f7f6f1" stroke-width="9" stroke-linecap="round"/><circle cx="128" cy="164" r="13" fill="#9eaa94"/></svg>';
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }
 function defaultStore(user: DemoUser): DemoStorefront {
   const seeded = user.id === "demo-seller";
   const business = user.negocio;
   const now = new Date().toISOString();
-  const slug = seeded ? "atelier-mwana" : slugify(business?.slug || business?.nomeComercial || user.nome);
+  const slug = seeded
+    ? "atelier-mwana"
+    : slugify(business?.slug || business?.nomeComercial || user.nome);
   return {
     id: "store-" + user.id,
     ownerId: user.id,
@@ -104,7 +127,9 @@ function defaultStore(user: DemoUser): DemoStorefront {
     nomeComercial: seeded ? "Atelier Mwana" : business?.nomeComercial || "",
     categoria: seeded ? "Moda" : business?.categoria || CATEGORIES[0]!,
     descricaoCurta: seeded ? stores[0].description : business?.descricao || "",
-    sobre: seeded ? "Criamos peças em pequenas séries, com atenção aos materiais, ao acabamento e à identidade de cada colecção." : "",
+    sobre: seeded
+      ? "Criamos peças em pequenas séries, com atenção aos materiais, ao acabamento e à identidade de cada colecção."
+      : "",
     logo: seeded ? demoLogo() : undefined,
     capa: seeded ? stores[0].cover : undefined,
     capaPosicao: 50,
@@ -120,11 +145,12 @@ function defaultStore(user: DemoUser): DemoStorefront {
       bairro: "",
       horario: emptyHours(),
       entregas: ["entrega-local", "levantamento"],
-      pagamentosAceites: user.regiao === "AO"
-        ? ["Multicaixa Express", "Transferência bancária", "Numerário"]
-        : user.regiao === "PT"
-          ? ["MB Way", "Transferência bancária", "Numerário"]
-          : ["Pix", "Transferência bancária", "Dinheiro"],
+      pagamentosAceites:
+        user.regiao === "AO"
+          ? ["Multicaixa Express", "Transferência bancária", "Numerário"]
+          : user.regiao === "PT"
+            ? ["MB Way", "Transferência bancária", "Numerário"]
+            : ["Pix", "Transferência bancária", "Dinheiro"],
       redes: {},
     },
     seccoes: [
@@ -192,9 +218,21 @@ function sampleStore(slug: string): DemoStorefront | null {
   const sample = stores.find((item) => item.slug === slug);
   if (!sample) return null;
   const user: DemoUser = {
-    id: "sample-" + sample.id, tipo: "vendedor", nome: sample.name, email: "", regiao: "AO",
-    criadoEm: new Date(0).toISOString(), onboardingConcluido: true, interesses: [], emailVerificado: true,
-    negocio: { nomeComercial: sample.name, categoria: sample.category, descricao: sample.description, slug: sample.slug },
+    id: "sample-" + sample.id,
+    tipo: "vendedor",
+    nome: sample.name,
+    email: "",
+    regiao: "AO",
+    criadoEm: new Date(0).toISOString(),
+    onboardingConcluido: true,
+    interesses: [],
+    emailVerificado: true,
+    negocio: {
+      nomeComercial: sample.name,
+      categoria: sample.category,
+      descricao: sample.description,
+      slug: sample.slug,
+    },
   };
   const base = defaultStore(user);
   return {
@@ -243,7 +281,10 @@ export const demoStore = {
     const user = await currentUser();
     const current = await snapshotFor(user);
     const draft = mergeStore(current.draft, patch);
-    if (!/^[a-z0-9-]{3,40}$/.test(draft.slug)) throw new Error("O link deve ter 3 a 40 caracteres, apenas letras minúsculas, números e hífenes.");
+    if (!/^[a-z0-9-]{3,40}$/.test(draft.slug))
+      throw new Error(
+        "O link deve ter 3 a 40 caracteres, apenas letras minúsculas, números e hífenes.",
+      );
     const next = { ...current, draft };
     writeSnapshot(user.id, next);
     await syncBusiness(draft);
@@ -255,7 +296,8 @@ export const demoStore = {
     const user = await currentUser();
     const current = await snapshotFor(user);
     const slugCheck = await this.checkSlugAvailability(current.draft.slug);
-    if (!slugCheck.available) throw new Error("Este endereço já está em uso. Escolha outro link para a sua vitrine.");
+    if (!slugCheck.available)
+      throw new Error("Este endereço já está em uso. Escolha outro link para a sua vitrine.");
     const missing = [
       !current.draft.nomeComercial.trim() ? "Nome comercial" : "",
       !current.draft.categoria.trim() ? "Categoria" : "",
@@ -278,7 +320,11 @@ export const demoStore = {
     await wait();
     const user = await currentUser();
     const current = await snapshotFor(user);
-    const draft = { ...current.draft, estado: "rascunho" as const, atualizadaEm: new Date().toISOString() };
+    const draft = {
+      ...current.draft,
+      estado: "rascunho" as const,
+      atualizadaEm: new Date().toISOString(),
+    };
     const next = { draft, published: null };
     writeSnapshot(user.id, next);
     return next;
@@ -299,7 +345,9 @@ export const demoStore = {
     const user = await currentUser();
     const slug = slugify(input);
     // As seis vitrines de exemplo ficam reservadas; apenas o vendedor seed conserva atelier-mwana.
-    const used = new Set(RESERVED.filter((item) => !(user.id === "demo-seller" && item === "atelier-mwana")));
+    const used = new Set(
+      RESERVED.filter((item) => !(user.id === "demo-seller" && item === "atelier-mwana")),
+    );
     const local = localStorageSafe();
     if (local) {
       for (let index = 0; index < local.length; index += 1) {
@@ -314,7 +362,9 @@ export const demoStore = {
       }
     }
     const available = slug.length >= 3 && slug.length <= 40 && !used.has(slug);
-    const suggestions = available ? [] : [slug + "-loja", slug + "-ao"].filter((value) => value.length <= 40 && !used.has(value));
+    const suggestions = available
+      ? []
+      : [slug + "-loja", slug + "-ao"].filter((value) => value.length <= 40 && !used.has(value));
     return { available, suggestions };
   },
 
@@ -350,10 +400,21 @@ export const demoStore = {
     }
     if (slug === "atelier-mwana") {
       const demoUser: DemoUser = {
-        id: "demo-seller", tipo: "vendedor", nome: "Vendedor Demo", email: "vendedor@demo.app",
-        regiao: "AO", criadoEm: new Date(0).toISOString(), onboardingConcluido: true,
-        interesses: [], emailVerificado: true,
-        negocio: { nomeComercial: "Atelier Mwana", categoria: "Moda", descricao: stores[0].description, slug: "atelier-mwana" },
+        id: "demo-seller",
+        tipo: "vendedor",
+        nome: "Vendedor Demo",
+        email: "vendedor@demo.app",
+        regiao: "AO",
+        criadoEm: new Date(0).toISOString(),
+        onboardingConcluido: true,
+        interesses: [],
+        emailVerificado: true,
+        negocio: {
+          nomeComercial: "Atelier Mwana",
+          categoria: "Moda",
+          descricao: stores[0].description,
+          slug: "atelier-mwana",
+        },
       };
       return defaultStore(demoUser);
     }

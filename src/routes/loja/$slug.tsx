@@ -20,7 +20,10 @@ function PublicStoreRoute() {
 
   useEffect(() => {
     let active = true;
-    if (status === "loading") return () => { active = false; };
+    if (status === "loading")
+      return () => {
+        active = false;
+      };
     setLoading(true);
     void (async () => {
       try {
@@ -59,7 +62,9 @@ function PublicStoreRoute() {
         if (active) setLoading(false);
       }
     })();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [slug, status, user?.id, user?.tipo]);
 
   if (loading) {
@@ -76,10 +81,16 @@ function PublicStoreRoute() {
   if (!store) {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center bg-background px-5 text-center">
-        <span className="flex size-16 items-center justify-center rounded-2xl bg-sage-soft text-sage-deep">404</span>
+        <span className="flex size-16 items-center justify-center rounded-2xl bg-sage-soft text-sage-deep">
+          404
+        </span>
         <h1 className="mt-5 font-display text-2xl font-bold">Vitrine não encontrada</h1>
-        <p className="mt-2 max-w-sm text-sm text-muted-foreground">Este endereço não existe ou a vitrine ainda não foi publicada.</p>
-        <Button className="mt-6" onClick={() => window.location.assign("/#vitrines")}>Explorar vitrines</Button>
+        <p className="mt-2 max-w-sm text-sm text-muted-foreground">
+          Este endereço não existe ou a vitrine ainda não foi publicada.
+        </p>
+        <Button className="mt-6" onClick={() => window.location.assign("/#vitrines")}>
+          Explorar vitrines
+        </Button>
       </main>
     );
   }

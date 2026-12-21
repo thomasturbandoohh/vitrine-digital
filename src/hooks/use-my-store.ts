@@ -14,7 +14,8 @@ export function useMyStore() {
       setSnapshot(result);
       return result;
     } catch (reason) {
-      const message = reason instanceof Error ? reason.message : "Não foi possível carregar a vitrine.";
+      const message =
+        reason instanceof Error ? reason.message : "Não foi possível carregar a vitrine.";
       setError(message);
       throw reason;
     } finally {
@@ -24,13 +25,23 @@ export function useMyStore() {
 
   useEffect(() => {
     let active = true;
-    demoStore.getMyStore()
-      .then((result) => { if (active) setSnapshot(result); })
-      .catch((reason: unknown) => {
-        if (active) setError(reason instanceof Error ? reason.message : "Não foi possível carregar a vitrine.");
+    demoStore
+      .getMyStore()
+      .then((result) => {
+        if (active) setSnapshot(result);
       })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+      .catch((reason: unknown) => {
+        if (active)
+          setError(
+            reason instanceof Error ? reason.message : "Não foi possível carregar a vitrine.",
+          );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const saveDraft = useCallback(async (draft: StoreSnapshot["draft"]) => {
@@ -57,5 +68,16 @@ export function useMyStore() {
     return result;
   }, []);
 
-  return { snapshot, draft: snapshot?.draft ?? null, published: snapshot?.published ?? null, loading, error, reload, saveDraft, publish, unpublish, discard };
+  return {
+    snapshot,
+    draft: snapshot?.draft ?? null,
+    published: snapshot?.published ?? null,
+    loading,
+    error,
+    reload,
+    saveDraft,
+    publish,
+    unpublish,
+    discard,
+  };
 }
