@@ -25,6 +25,10 @@ import { Route as PainelConversasRouteImport } from './routes/painel.conversas'
 import { Route as PainelEstatisticasRouteImport } from './routes/painel.estatisticas'
 import { Route as PainelDivulgacaoRouteImport } from './routes/painel.divulgacao'
 import { Route as LojaSlugRouteImport } from './routes/loja/$slug'
+import { Route as ExplorarIndexRouteImport } from './routes/explorar.index'
+import { Route as ExplorarCategoriaRouteImport } from './routes/explorar.$categoria'
+import { Route as LojaProdutoRouteImport } from './routes/loja.$slug.p.$produtoId'
+import { Route as ContaFavoritosRouteImport } from './routes/conta.favoritos'
 
 const IndexRoute = IndexRouteImport.update({ id: '/', path: '/', getParentRoute: () => rootRouteImport } as any)
 const EntrarRoute = EntrarRouteImport.update({ id: '/entrar', path: '/entrar', getParentRoute: () => rootRouteImport } as any)
@@ -45,6 +49,10 @@ const PainelConversasRoute = PainelConversasRouteImport.update({ id: '/painel/co
 const PainelEstatisticasRoute = PainelEstatisticasRouteImport.update({ id: '/painel/estatisticas', path: '/painel/estatisticas', getParentRoute: () => rootRouteImport } as any)
 const PainelDivulgacaoRoute = PainelDivulgacaoRouteImport.update({ id: '/painel/divulgacao', path: '/painel/divulgacao', getParentRoute: () => rootRouteImport } as any)
 const LojaSlugRoute = LojaSlugRouteImport.update({ id: '/loja/$slug', path: '/loja/$slug', getParentRoute: () => rootRouteImport } as any)
+const ExplorarIndexRoute = ExplorarIndexRouteImport.update({ id: '/explorar/', path: '/explorar', getParentRoute: () => rootRouteImport } as any)
+const ExplorarCategoriaRoute = ExplorarCategoriaRouteImport.update({ id: '/explorar/$categoria', path: '/explorar/$categoria', getParentRoute: () => rootRouteImport } as any)
+const LojaProdutoRoute = LojaProdutoRouteImport.update({ id: '/loja/$slug/p/$produtoId', path: '/loja/$slug/p/$produtoId', getParentRoute: () => rootRouteImport } as any)
+const ContaFavoritosRoute = ContaFavoritosRouteImport.update({ id: '/conta/favoritos', path: '/conta/favoritos', getParentRoute: () => rootRouteImport } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -66,6 +74,10 @@ export interface FileRoutesByFullPath {
   '/painel/estatisticas': typeof PainelEstatisticasRoute
   '/painel/divulgacao': typeof PainelDivulgacaoRoute
   '/loja/$slug': typeof LojaSlugRoute
+  '/explorar': typeof ExplorarIndexRoute
+  '/explorar/$categoria': typeof ExplorarCategoriaRoute
+  '/loja/$slug/p/$produtoId': typeof LojaProdutoRoute
+  '/conta/favoritos': typeof ContaFavoritosRoute
 }
 export interface FileRoutesByTo extends FileRoutesByFullPath {}
 export interface FileRoutesById {
@@ -89,10 +101,14 @@ export interface FileRoutesById {
   '/painel/estatisticas': typeof PainelEstatisticasRoute
   '/painel/divulgacao': typeof PainelDivulgacaoRoute
   '/loja/$slug': typeof LojaSlugRoute
+  '/explorar': typeof ExplorarIndexRoute
+  '/explorar/$categoria': typeof ExplorarCategoriaRoute
+  '/loja/$slug/p/$produtoId': typeof LojaProdutoRoute
+  '/conta/favoritos': typeof ContaFavoritosRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/entrar' | '/criar-conta' | '/verificar-email' | '/recuperar-senha' | '/onboarding' | '/conta/' | '/conta/perfil' | '/conta/definicoes' | '/painel' | '/painel/vitrine' | '/painel/produtos' | '/painel/produtos/novo' | '/painel/produtos/$id' | '/painel/produtos/categorias' | '/painel/conversas' | '/painel/estatisticas' | '/painel/divulgacao' | '/loja/$slug'
+  fullPaths: '/' | '/entrar' | '/criar-conta' | '/verificar-email' | '/recuperar-senha' | '/onboarding' | '/conta/' | '/conta/perfil' | '/conta/definicoes' | '/painel' | '/painel/vitrine' | '/painel/produtos' | '/painel/produtos/novo' | '/painel/produtos/$id' | '/painel/produtos/categorias' | '/painel/conversas' | '/painel/estatisticas' | '/painel/divulgacao' | '/loja/$slug' | '/explorar' | '/explorar/$categoria' | '/loja/$slug/p/$produtoId' | '/conta/favoritos'
   fileRoutesByTo: FileRoutesByTo
   to: '/' | '/entrar' | '/criar-conta' | '/verificar-email' | '/recuperar-senha' | '/onboarding' | '/conta/' | '/conta/perfil' | '/conta/definicoes' | '/painel' | '/painel/vitrine' | '/painel/produtos' | '/painel/produtos/novo' | '/painel/produtos/$id' | '/painel/produtos/categorias' | '/painel/conversas' | '/painel/estatisticas' | '/painel/divulgacao' | '/loja/$slug'
   id: '__root__' | '/' | '/entrar' | '/criar-conta' | '/verificar-email' | '/recuperar-senha' | '/onboarding' | '/conta/' | '/conta/perfil' | '/conta/definicoes' | '/painel' | '/painel/vitrine' | '/painel/produtos' | '/painel/produtos/novo' | '/painel/produtos/$id' | '/painel/produtos/categorias' | '/painel/conversas' | '/painel/estatisticas' | '/painel/divulgacao' | '/loja/$slug'
@@ -141,6 +157,10 @@ const rootRouteChildren = {
   PainelEstatisticasRoute,
   PainelDivulgacaoRoute,
   LojaSlugRoute,
+  ExplorarIndexRoute,
+  ExplorarCategoriaRoute,
+  LojaProdutoRoute,
+  ContaFavoritosRoute,
 }
 export const routeTree = rootRouteImport._addFileChildren(rootRouteChildren)._addFileTypes<FileRouteTypes>()
 
