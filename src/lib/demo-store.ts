@@ -298,7 +298,6 @@ export const demoStore = {
     await wait();
     const user = await currentUser();
     const slug = slugify(input);
-    const own = readSnapshot(user.id)?.draft.slug;
     // As seis vitrines de exemplo ficam reservadas; apenas o vendedor seed conserva atelier-mwana.
     const used = new Set(RESERVED.filter((item) => !(user.id === "demo-seller" && item === "atelier-mwana")));
     const local = localStorageSafe();
@@ -314,7 +313,7 @@ export const demoStore = {
         }
       }
     }
-    const available = slug.length >= 3 && slug.length <= 40 && !used.has(slug) && (!own || slug === own || !used.has(own));
+    const available = slug.length >= 3 && slug.length <= 40 && !used.has(slug);
     const suggestions = available ? [] : [slug + "-loja", slug + "-ao"].filter((value) => value.length <= 40 && !used.has(value));
     return { available, suggestions };
   },
