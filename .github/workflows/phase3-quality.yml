@@ -49,10 +49,8 @@ jobs:
             src/lib/demo-store.ts \
             src/hooks/use-my-store.ts \
             src/components/painel/PainelLayout.tsx \
-            src/components/painel/PainelDashboard.tsx \
             src/components/painel/StoreEditor.tsx \
             src/components/painel/ComingSoonScreen.tsx \
-            src/components/storefront/StorefrontPage.tsx \
             src/routes/painel.tsx \
             src/routes/painel.vitrine.tsx \
             src/routes/painel.produtos.tsx \
