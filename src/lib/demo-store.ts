@@ -346,7 +346,7 @@ export const demoStore = {
         // Um registo seed inválido não deve impedir a pesquisa dos exemplos públicos.
       }
       // Uma vitrine que existe localmente mas está em rascunho nunca cai no fallback público.
-      if (hasLocalSnapshotForSlug) return null;
+      if (hasLocalSnapshotForSlug) return RESERVED.includes(slug) ? sampleStore(slug) : null;
     }
     if (slug === "atelier-mwana") {
       const demoUser: DemoUser = {
