@@ -141,7 +141,7 @@ function StoreProducts({
           items = (sample?.products || []).map((product, index) => ({
             id: product.id, storeId: store.id, nome: product.name, descricao: product.description,
             imagens: product.images, preco: product.price, ...(product.oldPrice ? { precoAntigo: product.oldPrice } : {}),
-            moeda: product.currency, categoriaLoja: product.category, variantes: product.variants,
+            moeda: product.currency, categoriaLoja: product.category, variantes: product.variants.map((variant) => ({ nome: variant.name, valores: variant.values })),
             stock: product.stock, destaque: index === 0, estado: "publicado" as const, ordem: index,
             criadoEm: product.createdAt, atualizadoEm: product.createdAt,
           }));
