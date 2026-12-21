@@ -3,7 +3,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { StorefrontPage } from "@/components/storefront/StorefrontPage";
 import { useAuth } from "@/lib/auth-context";
-import { demoAuth } from "@/lib/demo-auth";
 import { demoStore, type DemoStorefront } from "@/lib/demo-store";
 import { PLATFORM_NAME } from "@/config/site";
 
