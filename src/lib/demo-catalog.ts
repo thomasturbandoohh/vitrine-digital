@@ -1,5 +1,5 @@
 import { stores as sampleStores, type Store, type Product } from "@/data/catalog";
-import { demoStore, type DemoStorefront } from "@/lib/demo-store";
+import { type DemoStorefront } from "@/lib/demo-store";
 import { demoProducts, type DemoProduct } from "@/lib/demo-products";
 
 export type CatalogStore = {
@@ -49,7 +49,7 @@ const extra = extraStores.map((row, index): CatalogStore => {
 });
 function sampleCatalog(): CatalogStore[] {
   return sampleStores.map((store: Store): CatalogStore => ({
-    id:store.id,slug:store.slug,name:store.name,category:store.category,city:store.location,
+    id:"store-sample-"+store.id,slug:store.slug,name:store.name,category:store.category,city:store.location,
     country:["Angola","Portugal","Brasil","Angola","Portugal","Brasil"][sampleStores.indexOf(store)]!,
     description:store.description,cover:store.cover,initials:store.initials,tone:store.tone,
     deliveries:["Entrega local","Levantamento","Envio nacional"],isOpen:true,
