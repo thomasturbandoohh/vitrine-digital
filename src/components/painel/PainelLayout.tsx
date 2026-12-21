@@ -5,7 +5,6 @@ import {
   Menu, MessageCircle, Package, Settings, Store, User,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { DemoBadge } from "@/components/account/DemoBadge";
 import { Logo } from "@/components/landing/Logo";
 import {
