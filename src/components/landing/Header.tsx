@@ -133,7 +133,8 @@ export function Header() {
           ))}
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1 xl:ml-0">\n          <CommandSearch />
+        <div className="ml-auto flex shrink-0 items-center gap-1 xl:ml-0">
+          <CommandSearch />
           <RegionSelect className="hidden lg:inline-flex" />
           {status === "authenticated" && user ? (
             <AccountMenu user={user} onSignOut={() => void handleSignOut()} />
