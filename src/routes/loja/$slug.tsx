@@ -27,6 +27,13 @@ function PublicStoreRoute() {
         if (user?.tipo === "vendedor") {
           try {
             const own = await demoStore.getMyStore();
+            if (own.published?.slug === slug) {
+              if (active) {
+                setStore(own.published);
+                setIsOwner(true);
+              }
+              return;
+            }
             if (own.draft.slug === slug) {
               if (active) {
                 setStore(own.draft);
