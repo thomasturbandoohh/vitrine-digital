@@ -110,8 +110,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths: '/' | '/entrar' | '/criar-conta' | '/verificar-email' | '/recuperar-senha' | '/onboarding' | '/conta/' | '/conta/perfil' | '/conta/definicoes' | '/painel' | '/painel/vitrine' | '/painel/produtos' | '/painel/produtos/novo' | '/painel/produtos/$id' | '/painel/produtos/categorias' | '/painel/conversas' | '/painel/estatisticas' | '/painel/divulgacao' | '/loja/$slug' | '/explorar' | '/explorar/$categoria' | '/loja/$slug/p/$produtoId' | '/conta/favoritos'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/entrar' | '/criar-conta' | '/verificar-email' | '/recuperar-senha' | '/onboarding' | '/conta/' | '/conta/perfil' | '/conta/definicoes' | '/painel' | '/painel/vitrine' | '/painel/produtos' | '/painel/produtos/novo' | '/painel/produtos/$id' | '/painel/produtos/categorias' | '/painel/conversas' | '/painel/estatisticas' | '/painel/divulgacao' | '/loja/$slug'
-  id: '__root__' | '/' | '/entrar' | '/criar-conta' | '/verificar-email' | '/recuperar-senha' | '/onboarding' | '/conta/' | '/conta/perfil' | '/conta/definicoes' | '/painel' | '/painel/vitrine' | '/painel/produtos' | '/painel/produtos/novo' | '/painel/produtos/$id' | '/painel/produtos/categorias' | '/painel/conversas' | '/painel/estatisticas' | '/painel/divulgacao' | '/loja/$slug'
+  to: '/' | '/entrar' | '/criar-conta' | '/verificar-email' | '/recuperar-senha' | '/onboarding' | '/conta/' | '/conta/perfil' | '/conta/definicoes' | '/painel' | '/painel/vitrine' | '/painel/produtos' | '/painel/produtos/novo' | '/painel/produtos/$id' | '/painel/produtos/categorias' | '/painel/conversas' | '/painel/estatisticas' | '/painel/divulgacao' | '/loja/$slug' | '/explorar' | '/explorar/$categoria' | '/loja/$slug/p/$produtoId' | '/conta/favoritos'
+  id: '__root__' | '/' | '/entrar' | '/criar-conta' | '/verificar-email' | '/recuperar-senha' | '/onboarding' | '/conta/' | '/conta/perfil' | '/conta/definicoes' | '/painel' | '/painel/vitrine' | '/painel/produtos' | '/painel/produtos/novo' | '/painel/produtos/$id' | '/painel/produtos/categorias' | '/painel/conversas' | '/painel/estatisticas' | '/painel/divulgacao' | '/loja/$slug' | '/explorar' | '/explorar/$categoria' | '/loja/$slug/p/$produtoId' | '/conta/favoritos'
   fileRoutesById: FileRoutesById
 }
 declare module '@tanstack/react-router' {
@@ -135,6 +135,10 @@ declare module '@tanstack/react-router' {
     '/painel/estatisticas': { id: '/painel/estatisticas'; path: '/painel/estatisticas'; fullPath: '/painel/estatisticas'; preLoaderRoute: typeof PainelEstatisticasRouteImport; parentRoute: typeof rootRouteImport }
     '/painel/divulgacao': { id: '/painel/divulgacao'; path: '/painel/divulgacao'; fullPath: '/painel/divulgacao'; preLoaderRoute: typeof PainelDivulgacaoRouteImport; parentRoute: typeof rootRouteImport }
     '/loja/$slug': { id: '/loja/$slug'; path: '/loja/$slug'; fullPath: '/loja/$slug'; preLoaderRoute: typeof LojaSlugRouteImport; parentRoute: typeof rootRouteImport }
+    '/explorar/': { id: '/explorar/'; path: '/explorar'; fullPath: '/explorar'; preLoaderRoute: typeof ExplorarIndexRouteImport; parentRoute: typeof rootRouteImport }
+    '/explorar/$categoria': { id: '/explorar/$categoria'; path: '/explorar/$categoria'; fullPath: '/explorar/$categoria'; preLoaderRoute: typeof ExplorarCategoriaRouteImport; parentRoute: typeof rootRouteImport }
+    '/loja/$slug/p/$produtoId': { id: '/loja/$slug/p/$produtoId'; path: '/loja/$slug/p/$produtoId'; fullPath: '/loja/$slug/p/$produtoId'; preLoaderRoute: typeof LojaProdutoRouteImport; parentRoute: typeof rootRouteImport }
+    '/conta/favoritos': { id: '/conta/favoritos'; path: '/conta/favoritos'; fullPath: '/conta/favoritos'; preLoaderRoute: typeof ContaFavoritosRouteImport; parentRoute: typeof rootRouteImport }
   }
 }
 const rootRouteChildren = {
