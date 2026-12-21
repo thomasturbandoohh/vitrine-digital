@@ -80,6 +80,12 @@ export function PainelDashboard() {
           tab: "publicacao",
           icon: Store,
         },
+        {
+          label: "Primeiro produto publicado",
+          done: publishedProducts > 0,
+          tab: "produtos",
+          icon: Package,
+        },
       ]
     : [];
   const completed = items.filter((item) => item.done).length;
