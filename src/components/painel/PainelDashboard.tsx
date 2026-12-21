@@ -91,7 +91,7 @@ export function PainelDashboard() {
                   </div>
                   <div className="mt-4 flex flex-wrap gap-2">
                     <Button onClick={() => window.location.assign("/painel/vitrine")}>Editar vitrine</Button>
-                    <Button variant="outline" onClick={() => window.location.assign(snapshot?.published ? "/loja/" + store.slug : "/painel/vitrine?preview=true")}>{snapshot?.published ? "Ver vitrine" : "Pré-visualizar"} <ArrowUpRight /></Button>
+                    <Button variant="outline" onClick={() => window.location.assign("/loja/" + store.slug)}>Ver vitrine <ArrowUpRight /></Button>
                   </div>
                 </div>
               </section>
